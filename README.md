@@ -1,0 +1,137 @@
+# StructuraSafe: Urban Building Permit Inspection & Structural Safety Compliance System
+
+**Course:** INSY 8311 — Database Development with PL/SQL  
+**Academic Year:** 2026–2027 (Semester I)  
+**Institution:** Adventist University of Central Africa (AUCA)  
+**Instructor:** Eric Maniraguha  
+
+---
+
+## 1. Project Information
+- **Project Title:** StructuraSafe: Urban Building Permit Inspection & Structural Safety Compliance System
+- **Student Name:** UDAHEMUKA Manzi Lin Shalom
+- **Student ID:** 20251SEN193
+- **Repository Name:** `lin_20251SEN193_structuraSafe`
+- **GitHub URL:** https://github.com/manzi-lin/lin_20251SEN193_structuraSafe
+- **Domain:** Civil Engineering, Urban Construction & Municipal Safety Regulation
+
+---
+
+## 2. Problem Statement
+Rapid urbanization and building construction booms demand rigorous municipal oversight to safeguard structural integrity and public safety. In many urban centers, construction auditing relies on fragmented manual paperwork or siloed document systems (such as generic permitting portals) where inspection logs exist merely as retrospective notes rather than active enforcement gates. As a result, developers occasionally proceed to advanced construction stages without passing prerequisite foundational or structural inspections, and occupancy certificates are sometimes issued despite unresolved structural flaws. StructuraSafe bridges this gap by implementing an enterprise-grade Oracle PL/SQL database that embeds structural milestone inspection hierarchies and automated stop-work rules directly within the database transaction layer.
+
+---
+
+## 3. Project Objectives
+### Main Objective:
+To design, model, and deploy a robust, 3NF-normalized Oracle PL/SQL relational database system that automates the verification of mandatory building inspection milestones and enforces structural safety compliance prior to occupancy clearance.
+
+### Specific Objectives:
+1. **Milestone Integrity Enforcement:** Implement database triggers that strictly block the progression of construction permits and prevent occupancy certificate issuance unless all mandatory structural inspection phases (foundation, framing, MEP, fire safety) have documented `PASSED` evaluations.
+2. **Automated Stop-Work Sanctions:** Build automated event triggers that immediately freeze project permit status to `STOP_WORK_ORDER` upon detection of critical structural violations (e.g., rebar non-compliance, concrete load failure).
+3. **Automated Fee & Penalty Assessment:** Develop PL/SQL stored functions and procedures using cursors to compute building permit fees by zoning classification and calculate progressive late fines for overdue inspection remediation.
+4. **Interactive Innovation Layer:** Connect an interactive Python (Streamlit) web application to the live Oracle database to provide municipal civil inspectors with digital field inspection logging and dynamic compliance heatmaps.
+
+---
+
+## 4. Real-World Data Source
+- **Dataset:** San Francisco Municipal Building Permits and Structural Compliance Dataset (Kaggle / San Francisco Open Data Portal).
+- **Direct Kaggle URL:** https://www.kaggle.com/datasets/aparnashastry/building-permit-applications-data
+- **Volume:** Over 198,000 historical municipal construction records (sample of 1,500–3,000 loaded into Oracle).
+- **Licence:** Creative Commons / Open Data Commons (allows educational use).
+- **Privacy:** Verified free of personal identifiable information (PII).
+- **Attributes:** Permit Number, Permit Type, Current Status, Filed Date, Issued Date, Completed Date, Structural Notification, Proposed Stories, Estimated Cost, Street Name, Zipcode, Record ID.
+
+---
+
+## 5. Planned Database Architecture (3NF Entities)
+1. `CONTRACTORS_ENGINEERS`: Registered civil engineers and contractors with accreditation license validity.
+2. `BUILDING_PROJECTS`: Project details, cadastral parcel UPI, zoning tier, gross floor area, and structural risk rating.
+3. `PERMIT_APPLICATIONS`: Application records, fee calculations, payment receipts, and overall lifecycle status.
+4. `INSPECTION_TYPES`: Catalog of mandatory sequential milestones (Phase 1: Excavation & Foundation, Phase 2: Structural Concrete/Framing, Phase 3: MEP & Fire Protection, Phase 4: Final Occupancy Inspection).
+5. `INSPECTION_RECORDS`: Field inspection logs, inspector identifiers, inspection dates, and result statuses.
+6. `STRUCTURAL_VIOLATIONS`: Defect descriptions, severity tiers (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL_STOP_WORK`), remediation deadlines, and penalty amounts.
+7. `OCCUPANCY_CERTIFICATES`: Official clearance records granted only upon 100% compliance.
+8. `AUDIT_LOG_EVENTS`: Comprehensive audit trail tracking permit status modifications, inspection grade overrides, and administrative actions.
+
+---
+
+## 6. Planned PL/SQL Features
+- **Triggers:**
+  - `TRG_CHECK_MILESTONE_PREREQUISITE`: Blocks logging an inspection for Phase $N$ if Phase $N-1$ does not hold a verified `PASSED` record.
+  - `TRG_BLOCK_OCCUPANCY_CERTIFICATE`: Enforces a hard constraint preventing `INSERT` into `OCCUPANCY_CERTIFICATES` if any mandatory milestone is incomplete or if open structural violations exist.
+  - `TRG_AUTO_STOP_WORK_ORDER`: Fires on insertion of any `CRITICAL_STOP_WORK` citation to automatically update `PERMIT_APPLICATIONS.Permit_Status` to `'STOP_WORK_ORDER'`.
+- **Stored Procedures & Functions:**
+  - `FN_CALCULATE_PERMIT_FEE`: Computes regulatory permit fees based on building zoning and gross floor area.
+  - `SP_SCHEDULE_REINSPECTION`: Automatically enqueues a follow-up inspection when a site fails an audit.
+  - `SP_EVALUATE_PROJECT_COMPLIANCE`: Cursor-driven procedure returning an aggregate structural safety score and list of pending defects.
+- **Packages:**
+  - `PKG_PERMIT_LIFECYCLE`: Encapsulates procedures for application review, fee settlement, permit activation, and certificate sign-off.
+  - `PKG_INSPECTION_AUDITING`: Encapsulates inspection dispatching, defect logging, and fine penalty calculations.
+- **Custom Exceptions:**
+  - `E_UNRESOLVED_VIOLATIONS`: Raised when attempting to issue occupancy permits for non-compliant structures.
+  - `E_EXPIRED_CONTRACTOR_LICENSE`: Raised when assigning a contractor whose accreditation has lapsed.
+
+---
+
+## 7. Innovation Layer (8 Marks)
+- **Technology:** Python (Streamlit) connected live to the Oracle Database via `oracledb`.
+- **Functionality:**
+  - **Inspector Field Portal:** Allows civil inspectors to pull up active site permits, record inspection findings, and upload pass/fail results that trigger PL/SQL backend procedures.
+  - **Municipal Compliance Dashboard:** Visualizes real-time metrics, active stop-work orders, overdue remediation citations, and permit compliance distributions across urban zones.
+
+---
+
+## 8. Phase I – Business Process Modeling
+
+### Selected Business Process
+**Building Permit Approval, Sequential Milestone Inspection & Structural Compliance Enforcement Process**  
+This process governs how urban construction projects progress from initial permit filing and contractor license verification through sequential on-site engineering inspections (Foundation, Structural Framing, MEP/Fire Safety, and Final Audit) to legal Occupancy Certification. Database triggers enforce milestone sequencing, automatically trigger `STOP_WORK_ORDER` locks on critical defects, and prevent premature occupancy clearance while unresolved violations exist.
+
+- **Modeling Tool Used:** `diagrams.net (draw.io)` (BPMN 2.0 Swimlane Diagram across 5 actors: Contractor/Civil Engineer, Municipal Permitting Clerk, Civil/Structural Inspector, Chief Structural Engineer, and StructuraSafe Oracle PL/SQL DB)
+- **Published Diagram Link (Viewable without permission):** `https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=classic&highlight=0000ff&edit=_blank&layers=1&nav=1&title=StructuraSafe_BPMN.drawio&dark=auto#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`
+- **Exported Diagram PDF:** [business_process_diagram.pdf](docs/business_process/business_process_diagram.pdf)
+- **Supporting One-Page Explanation:** [business_process_explanation.pdf](docs/business_process/business_process_explanation.pdf)
+
+---
+
+## 9. Phase II – Data Sourcing, Normalization & Logical Design
+The untouched San Francisco Municipal Building Permits dataset (**198,900 records × 43 columns**) is stored and audited in `data/` without edits, normalized step by step (`UNF → 1NF → 2NF → 3NF`) into **12 related 3NF tables**, and modeled in crow's-foot notation.
+
+- **Dataset Card & Quality Audit:** [dataset_card.md](data/dataset_card.md)
+- **Step-by-Step Normalization & 43-Field Mapping:** [normalization.md](docs/design/normalization.md)
+- **Logical Data Dictionary (No Oracle Types):** [data_dictionary.md](docs/design/data_dictionary.md)
+- **Logical ERD (Crow's-Foot Notation):** [erd.png](docs/design/erd.png)
+
+---
+
+## 10. Directory Structure
+```text
+lin_20251SEN193_structuraSafe/
+├── README.md
+├── data/
+│   ├── raw/
+│   │   └── Building_Permits.csv
+│   ├── dataset_card.md
+│   ├── README.md
+│   └── raw_building_permits.csv
+├── docs/
+│   ├── research/
+│   │   └── research_log.md
+│   ├── proposal/
+│   │   └── project_proposal.md
+│   ├── presentation/
+│   │   └── presentation_outline.md
+│   ├── business_process/
+│   │   ├── business_process_diagram.pdf
+│   │   └── business_process_explanation.pdf
+│   └── design/
+│       ├── normalization.md
+│       ├── erd.png
+│       └── data_dictionary.md
+├── sql/
+│   ├── schema/
+│   └── plsql/
+└── innovation/
+    └── app.py
+```
