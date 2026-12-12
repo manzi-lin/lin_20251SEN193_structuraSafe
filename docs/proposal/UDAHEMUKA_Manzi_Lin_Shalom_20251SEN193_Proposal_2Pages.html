@@ -1,0 +1,201 @@
+<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+<meta charset="utf-8">
+<title>Phase 0 Project Proposal - StructuraSafe</title>
+<!--[if gte mso 9]>
+<xml>
+<w:WordDocument>
+<w:View>Print</w:View>
+<w:Zoom>100</w:Zoom>
+<w:DoNotOptimizeForBrowser/>
+</w:WordDocument>
+</xml>
+<![endif]-->
+<style>
+@page Section1 {
+    size: 210mm 297mm; /* A4 */
+    margin: 15mm 18mm 15mm 18mm;
+    mso-header-margin: 10mm;
+    mso-footer-margin: 10mm;
+}
+div.Section1 {
+    page: Section1;
+}
+body {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 11pt;
+    line-height: 1.15;
+    text-align: justify;
+    color: #000000;
+    margin: 0;
+    padding: 0;
+}
+.header-box {
+    text-align: center;
+    border-bottom: 1.5pt solid #000;
+    padding-bottom: 4pt;
+    margin-bottom: 6pt;
+}
+.header-main {
+    font-size: 13pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin: 0;
+}
+.header-sub {
+    font-size: 10.5pt;
+    margin: 1pt 0;
+}
+.meta-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 6pt;
+    font-size: 10pt;
+}
+.meta-table td {
+    padding: 1.5pt 0;
+    vertical-align: top;
+}
+h2 {
+    font-size: 11.5pt;
+    font-weight: bold;
+    margin-top: 6pt;
+    margin-bottom: 2pt;
+    text-transform: uppercase;
+    color: #000;
+    border-bottom: 0.5pt solid #999;
+    padding-bottom: 1pt;
+}
+p {
+    font-size: 10.5pt;
+    line-height: 1.15;
+    text-align: justify;
+    margin-top: 0;
+    margin-bottom: 4pt;
+}
+ul, ol {
+    margin-top: 0;
+    margin-bottom: 4pt;
+    padding-left: 15pt;
+}
+li {
+    font-size: 10.5pt;
+    line-height: 1.15;
+    text-align: justify;
+    margin-bottom: 2pt;
+}
+.code-inline {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 9.5pt;
+    font-weight: bold;
+}
+.ref-list p {
+    font-size: 9.5pt;
+    line-height: 1.12;
+    margin-bottom: 2.5pt;
+    padding-left: 14pt;
+    text-indent: -14pt;
+}
+.page-break {
+    page-break-before: always;
+    mso-break-type: page-break;
+}
+</style>
+</head>
+<body>
+<div class="Section1">
+
+<!-- ==================== PAGE 1 ==================== -->
+<div class="header-box">
+    <div class="header-main">Adventist University of Central Africa (AUCA)</div>
+    <div class="header-sub">Faculty of Information Technology &bull; Department of Information Systems</div>
+    <div class="header-sub"><strong>INSY 8311 &amp; Database Development with PL/SQL</strong> &bull; Academic Year 2026&ndash;2027 (Semester I)</div>
+    <div style="font-size: 11pt; font-weight: bold; margin-top: 2pt; letter-spacing: 0.5pt;">FINAL EXAM CAPSTONE &mdash; PHASE 0: PROJECT PROPOSAL</div>
+</div>
+
+<table class="meta-table">
+    <tr>
+        <td style="width: 52%;"><strong>Student Name:</strong> UDAHEMUKA Manzi Lin Shalom</td>
+        <td style="width: 48%;"><strong>Student ID:</strong> 20251SEN193</td>
+    </tr>
+    <tr>
+        <td><strong>Course Instructor:</strong> Eric Maniraguha</td>
+        <td><strong>Project Short Name:</strong> structuraSafe</td>
+    </tr>
+    <tr>
+        <td colspan="2"><strong>GitHub Repository:</strong> <a href="https://github.com/manzi-lin/lin_20251SEN193_structuraSafe">https://github.com/manzi-lin/lin_20251SEN193_structuraSafe</a></td>
+    </tr>
+</table>
+
+<h2>1. Title</h2>
+<p><strong>StructuraSafe: Urban Building Permit Inspection &amp; Structural Safety Compliance System</strong></p>
+
+<h2>2. Problem Statement</h2>
+<p>Rapid urban growth in metropolitan centers has accelerated multi-story construction, demanding strict municipal building safety oversight through sequential milestone inspections: excavation and foundation, reinforced concrete framing, mechanical/electrical/plumbing (MEP), and final fire life-safety audits. Currently, municipal authorities face critical structural enforcement gaps: (1) <em>Unenforced Milestone Dependencies:</em> Inspection logs in existing permitting portals are recorded as passive, retrospective notes, allowing developers to erect upper framing before foundation stability is certified. (2) <em>Premature Occupancy Clearance:</em> Permitting databases are decoupled from field defect logs, resulting in occupancy certificates being issued despite unresolved structural safety citations. (3) <em>Delayed Enforcement Sanctions:</em> Manual workflows delay the issuance of stop-work orders, permitting non-compliant construction to continue on-site and endangering public safety.</p>
+
+<h2>3. Proposed Solution</h2>
+<p><strong>StructuraSafe</strong> is an enterprise Oracle relational database system with an active PL/SQL programming layer that enforces structural safety and permitting compliance directly at the database engine tier rather than relying on bypassable application-level code:
+<ul>
+    <li><strong>Hierarchical Milestone Sequencing:</strong> PL/SQL compound triggers programmatically block the entry of downstream inspection phases until prerequisite milestone stages have verified <span class="code-inline">PASSED</span> records.</li>
+    <li><strong>Automated Stop-Work Sanctions:</strong> Insertion of critical structural defects (e.g., substandard rebar diameter or concrete compressive strength failure) immediately triggers an automated permit status update to <span class="code-inline">STOP_WORK_ORDER</span> and generates a formal safety citation.</li>
+    <li><strong>Atomic Occupancy Gating:</strong> Issuance of a Certificate of Occupancy is strictly constrained by database integrity rules, aborting clearance if any mandatory milestone is incomplete or if open citations exist.</li>
+</ul>
+</p>
+
+<h2>4. Data Source</h2>
+<p>Sourced from the <strong>San Francisco Municipal Building Permits &amp; Structural Compliance Dataset</strong> (City of San Francisco Department of Building Inspection via Kaggle Open Data):
+<ul>
+    <li><strong>Volume &amp; Scope:</strong> Contains over 198,000 real-world municipal construction permit records; a representative sample of 1,500&ndash;3,000 records will be loaded into the Oracle Pluggable Database (PDB).</li>
+    <li><strong>Key Attributes:</strong> <span class="code-inline">Permit_Number</span>, <span class="code-inline">Permit_Type</span>, <span class="code-inline">Current_Status</span>, <span class="code-inline">Filed_Date</span>, <span class="code-inline">Issued_Date</span>, <span class="code-inline">Completed_Date</span>, <span class="code-inline">Structural_Notification</span>, <span class="code-inline">Number_of_Proposed_Stories</span>, <span class="code-inline">Estimated_Cost</span>, and <span class="code-inline">Zipcode</span>.</li>
+    <li><strong>Licensing &amp; Privacy:</strong> Distributed under Open Data Commons (ODbL) / Creative Commons for educational use; 100% anonymized with zero Personal Identifiable Information (PII).</li>
+</ul>
+</p>
+
+<!-- ==================== PAGE BREAK ==================== -->
+<div class="page-break"></div>
+
+<h2>5. Planned Tables (3NF Normalization)</h2>
+<p>The database schema is normalized into Third Normal Form (3NF) across eight core relational tables to eliminate redundancy:
+<ol>
+    <li><span class="code-inline">CONTRACTORS_ENGINEERS</span>: Certified civil engineers (<span class="code-inline">Contractor_ID</span> [PK], <span class="code-inline">License_No</span>, <span class="code-inline">Full_Name</span>, <span class="code-inline">Specialization</span>, <span class="code-inline">License_Expiry</span>, <span class="code-inline">Status</span>).</li>
+    <li><span class="code-inline">BUILDING_PROJECTS</span>: Master project entity (<span class="code-inline">Project_ID</span> [PK], <span class="code-inline">Project_Title</span>, <span class="code-inline">Parcel_UPI</span>, <span class="code-inline">Zoning_Type</span>, <span class="code-inline">Risk_Category</span>, <span class="code-inline">Gross_Floor_Area_M2</span>, <span class="code-inline">Contractor_ID</span> [FK]).</li>
+    <li><span class="code-inline">PERMIT_APPLICATIONS</span>: Permitting lifecycle (<span class="code-inline">Permit_ID</span> [PK], <span class="code-inline">Project_ID</span> [FK], <span class="code-inline">Application_Date</span>, <span class="code-inline">Permit_Type</span>, <span class="code-inline">Permit_Fee</span>, <span class="code-inline">Fee_Status</span>, <span class="code-inline">Permit_Status</span>, <span class="code-inline">Issue_Date</span>).</li>
+    <li><span class="code-inline">INSPECTION_TYPES</span>: Sequential milestone catalog (<span class="code-inline">Type_ID</span> [PK], <span class="code-inline">Type_Name</span>, <span class="code-inline">Phase_Sequence_Order</span>, <span class="code-inline">Mandatory_Flag</span>, <span class="code-inline">Description</span>).</li>
+    <li><span class="code-inline">INSPECTION_RECORDS</span>: Field inspection audits (<span class="code-inline">Inspection_ID</span> [PK], <span class="code-inline">Permit_ID</span> [FK], <span class="code-inline">Type_ID</span> [FK], <span class="code-inline">Inspector_ID</span>, <span class="code-inline">Inspection_Date</span>, <span class="code-inline">Result_Status</span>, <span class="code-inline">Notes</span>).</li>
+    <li><span class="code-inline">STRUCTURAL_VIOLATIONS</span>: Defect tracking (<span class="code-inline">Violation_ID</span> [PK], <span class="code-inline">Inspection_ID</span> [FK], <span class="code-inline">Severity_Level</span>, <span class="code-inline">Description</span>, <span class="code-inline">Remediation_Deadline</span>, <span class="code-inline">Fine_Amount</span>, <span class="code-inline">Fine_Status</span>).</li>
+    <li><span class="code-inline">OCCUPANCY_CERTIFICATES</span>: Final clearance certification (<span class="code-inline">Certificate_ID</span> [PK], <span class="code-inline">Permit_ID</span> [FK, Unique], <span class="code-inline">Certificate_Number</span>, <span class="code-inline">Issue_Date</span>, <span class="code-inline">Approved_By</span>).</li>
+    <li><span class="code-inline">AUDIT_LOG_EVENTS</span>: System security trail (<span class="code-inline">Audit_ID</span> [PK], <span class="code-inline">Entity_Name</span>, <span class="code-inline">Action_Type</span>, <span class="code-inline">Record_ID</span>, <span class="code-inline">Changed_By</span>, <span class="code-inline">Timestamp</span>, <span class="code-inline">Old_Value</span>, <span class="code-inline">New_Value</span>).</li>
+</ol>
+</p>
+
+<h2>6. Planned PL/SQL Features</h2>
+<p>
+<ul>
+    <li><strong>Triggers:</strong> (1) <span class="code-inline">TRG_CHECK_MILESTONE_PREREQUISITE</span> blocks inserting Phase $N$ if Phase $N-1$ does not have a verified <span class="code-inline">PASSED</span> record. (2) <span class="code-inline">TRG_BLOCK_OCCUPANCY_CERTIFICATE</span> raises an application error to abort occupancy sign-off if incomplete milestones or active citations exist. (3) <span class="code-inline">TRG_AUTO_STOP_WORK_ORDER</span> automatically transitions permit status to <span class="code-inline">'STOP_WORK_ORDER'</span> when a <span class="code-inline">CRITICAL_STOP_WORK</span> defect is entered.</li>
+    <li><strong>Procedures &amp; Functions:</strong> (1) <span class="code-inline">FN_CALCULATE_PERMIT_FEE</span> stored function computing statutory fees dynamically based on gross floor area and zoning tier. (2) <span class="code-inline">SP_SCHEDULE_REINSPECTION</span> automatically enqueues a priority follow-up audit within 14 days of a failed site inspection. (3) <span class="code-inline">SP_EVALUATE_PROJECT_COMPLIANCE</span> cursor-based procedure aggregating milestone statuses to generate an overall safety rating.</li>
+    <li><strong>Packages &amp; Exceptions:</strong> (1) <span class="code-inline">PKG_PERMIT_LIFECYCLE</span> packages permit application intake, fee settlement, and occupancy sign-off. (2) <span class="code-inline">PKG_INSPECTION_AUDITING</span> encapsulates inspection dispatching, defect logging, and fine penalty calculations. (3) <span class="code-inline">E_UNRESOLVED_VIOLATIONS</span> and <span class="code-inline">E_EXPIRED_CONTRACTOR_LICENSE</span> custom exceptions enforce structural compliance.</li>
+</ul>
+</p>
+
+<h2>7. Innovation Layer (8 Marks)</h2>
+<p>StructuraSafe connects an interactive <strong>Python (Streamlit) Web Application</strong> directly to Oracle Database via the official <span class="code-inline">oracledb</span> driver:
+<ul>
+    <li><strong>Civil Inspector Field Interface:</strong> An on-site tablet portal allowing inspectors to record inspection outcomes. When an inspector attempts an out-of-sequence audit, the UI catches the Oracle trigger exception and displays an immediate alert.</li>
+    <li><strong>Municipal Compliance Dashboard:</strong> Visualizes real-time KPIs, active stop-work orders, violation severity distributions across city sectors, and inspector auditing timelines.</li>
+    <li><strong>Demonstration:</strong> A live working connection will be presented during Phase VII, proving that all business logic is strictly enforced by Oracle PL/SQL.</li>
+</ul>
+</p>
+
+<h2>8. References (APA)</h2>
+<div class="ref-list">
+    <p>City of Kigali One-Stop Center. (2023). <em>Building Permit Management Information System (BPMIS)</em>. Rwanda Housing Authority. https://bpmis.gov.rw</p>
+    <p>City of San Francisco Department of Building Inspection &amp; Shastry, A. (2020). <em>Building Permit Applications Dataset</em>. Kaggle. https://www.kaggle.com</p>
+    <p>Eastman, C., Lee, J., Sacks, R., &amp; Liston, K. (2018). <em>BIM Handbook</em> (3rd ed.). John Wiley &amp; Sons. https://doi.org/10.1002/9781119287568</p>
+    <p>National Institute of Statistics of Rwanda &amp; MININFRA. (2022). <em>Rwanda Construction Sector Report 2022/2023</em>. Kigali: MININFRA / NISR.</p>
+    <p>Oracle Corporation. (2024). <em>Oracle Database PL/SQL Language Reference, 19c/21c</em>. Redwood City, CA: Oracle Corporation. https://docs.oracle.com</p>
+    <p>Zhang, J., &amp; El-Gohary, N. M. (2016). Automated code compliance checking. <em>Journal of Computing in Civil Engineering</em>, 30(2), 04015014.</p>
+</div>
+
+</div>
+</body>
+</html>
