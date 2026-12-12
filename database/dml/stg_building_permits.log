@@ -1,0 +1,93 @@
+
+SQL*Loader: Release 21.0.0.0.0 - Production on Sat Dec 12 20:18:44 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle and/or its affiliates.  All rights reserved.
+
+Control File:   database\dml\stg_building_permits.ctl
+Character Set UTF8 specified for all input.
+
+Data File:      data\raw\Building_Permits.csv
+  Bad File:     database\dml\stg_building_permits.bad
+  Discard File: database\dml\stg_building_permits.dsc 
+ (Allow all discards)
+
+Number to load: ALL
+Number to skip: 1
+Errors allowed: 500
+Bind array:     5000 rows, maximum of 10485760 bytes
+Continuation:    none specified
+Path used:      Conventional
+
+Table STG_BUILDING_PERMITS, loaded from every logical record.
+Insert option in effect for this table: TRUNCATE
+TRAILING NULLCOLS option in effect
+
+   Column Name                  Position   Len  Term Encl Datatype
+------------------------------ ---------- ----- ---- ---- ---------------------
+PERMIT_NUMBER                       FIRST   100   ,  O(") CHARACTER            
+PERMIT_TYPE                          NEXT    50   ,  O(") CHARACTER            
+PERMIT_TYPE_DEFINITION               NEXT   200   ,  O(") CHARACTER            
+PERMIT_CREATION_DATE                 NEXT    50   ,  O(") CHARACTER            
+BLOCK                                NEXT    50   ,  O(") CHARACTER            
+LOT                                  NEXT    50   ,  O(") CHARACTER            
+STREET_NUMBER                        NEXT    50   ,  O(") CHARACTER            
+STREET_NUMBER_SUFFIX                 NEXT    50   ,  O(") CHARACTER            
+STREET_NAME                          NEXT   200   ,  O(") CHARACTER            
+STREET_SUFFIX                        NEXT    50   ,  O(") CHARACTER            
+UNIT                                 NEXT    50   ,  O(") CHARACTER            
+UNIT_SUFFIX                          NEXT    50   ,  O(") CHARACTER            
+DESCRIPTION                          NEXT  4000   ,  O(") CHARACTER            
+CURRENT_STATUS                       NEXT    80   ,  O(") CHARACTER            
+CURRENT_STATUS_DATE                  NEXT    50   ,  O(") CHARACTER            
+FILED_DATE                           NEXT    50   ,  O(") CHARACTER            
+ISSUED_DATE                          NEXT    50   ,  O(") CHARACTER            
+COMPLETED_DATE                       NEXT    50   ,  O(") CHARACTER            
+FIRST_CONSTR_DOC_DATE                NEXT    50   ,  O(") CHARACTER            
+STRUCTURAL_NOTIFICATION              NEXT    50   ,  O(") CHARACTER            
+EXISTING_STORIES                     NEXT    50   ,  O(") CHARACTER            
+PROPOSED_STORIES                     NEXT    50   ,  O(") CHARACTER            
+VOLUNTARY_SOFT_STORY_RETROFIT        NEXT    50   ,  O(") CHARACTER            
+FIRE_ONLY_PERMIT                     NEXT    50   ,  O(") CHARACTER            
+PERMIT_EXPIRATION_DATE               NEXT    50   ,  O(") CHARACTER            
+ESTIMATED_COST                       NEXT    80   ,  O(") CHARACTER            
+REVISED_COST                         NEXT    80   ,  O(") CHARACTER            
+EXISTING_USE                         NEXT   150   ,  O(") CHARACTER            
+EXISTING_UNITS                       NEXT    50   ,  O(") CHARACTER            
+PROPOSED_USE                         NEXT   150   ,  O(") CHARACTER            
+PROPOSED_UNITS                       NEXT    50   ,  O(") CHARACTER            
+PLANSETS                             NEXT    50   ,  O(") CHARACTER            
+TIDF_COMPLIANCE                      NEXT    50   ,  O(") CHARACTER            
+EXISTING_CONSTR_TYPE                 NEXT    50   ,  O(") CHARACTER            
+EXISTING_CONSTR_TYPE_DESC            NEXT   150   ,  O(") CHARACTER            
+PROPOSED_CONSTR_TYPE                 NEXT    50   ,  O(") CHARACTER            
+PROPOSED_CONSTR_TYPE_DESC            NEXT   150   ,  O(") CHARACTER            
+SITE_PERMIT                          NEXT    50   ,  O(") CHARACTER            
+SUPERVISOR_DISTRICT                  NEXT    50   ,  O(") CHARACTER            
+NEIGHBORHOOD_BOUNDARY                NEXT   150   ,  O(") CHARACTER            
+ZIPCODE                              NEXT    50   ,  O(") CHARACTER            
+LOCATION_RAW                         NEXT   120   ,  O(") CHARACTER            
+RECORD_ID                            NEXT    60   ,  O(") CHARACTER            
+
+value used for ROWS parameter changed from 5000 to 1455
+
+Table STG_BUILDING_PERMITS:
+  198900 Rows successfully loaded.
+  0 Rows not loaded due to data errors.
+  0 Rows not loaded because all WHEN clauses were failed.
+  0 Rows not loaded because all fields were null.
+
+
+Space allocated for bind array:               10484730 bytes(1455 rows)
+Read   buffer bytes:10485760
+
+Total logical records skipped:          1
+Total logical records read:        198900
+Total logical records rejected:         0
+Total logical records discarded:        0
+
+Run began on Sat Dec 12 20:18:44 2026
+Run ended on Sat Dec 12 20:18:59 2026
+
+Elapsed time was:     00:00:14.46
+CPU time was:         00:00:05.27

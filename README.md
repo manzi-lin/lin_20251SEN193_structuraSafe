@@ -100,8 +100,8 @@ The untouched San Francisco Municipal Building Permits dataset (**198,900 record
 
 - **Dataset Card & Quality Audit:** [dataset_card.md](data/dataset_card.md)
 - **Step-by-Step Normalization & 43-Field Mapping:** [normalization.md](docs/design/normalization.md)
-- **Logical Data Dictionary (No Oracle Types):** [data_dictionary.md](docs/design/data_dictionary.md)
-- **Logical ERD (Crow's-Foot Notation):** [erd.png](docs/design/erd.png)
+- **Data Dictionary (Logical + Physical Oracle Types & Referential Actions):** [data_dictionary.md](docs/design/data_dictionary.md)
+- **Physical Crow's-Foot ERD:** [erd.png](docs/design/erd.png) ([StructuraSafe_ERD.drawio](docs/design/StructuraSafe_ERD.drawio))
 
 ---
 
@@ -126,7 +126,31 @@ Created and configured the Oracle Database 21c Pluggable Database environment fo
 
 ---
 
-## 11. Directory Structure
+## 11. Phase IV – Tables, Data Loading & Validation
+Designed the physical 3NF schema in Crow's-Foot notation, built all 12 tables with explicit named constraints and tablespace separation, cleaned and loaded real municipal permit data via SQL*Loader and PL/SQL ETL scripts, and validated constraints, referential actions, views, and analytical queries inside `grpd_20251sen193_lin_ssafe_db`:
+
+- **Design Deliverables:**
+  - Physical Crow's-Foot ERD matching all 12 tables, columns, Oracle data types, keys, cardinalities, and delete rules: [StructuraSafe_ERD.drawio](docs/design/StructuraSafe_ERD.drawio) / [erd.png](docs/design/erd.png)
+  - Extended 3NF Data Dictionary with Oracle types, column justifications, Task 4 Referential Actions table, `ON UPDATE CASCADE` handling explanation, and 11-FK decision matrix: [data_dictionary.md](docs/design/data_dictionary.md)
+- **DDL Scripts (`database/ddl/`):**
+  - [01_create_tables.sql](database/ddl/01_create_tables.sql) — 8 sequences (`seq_*`) and 12 parent-first tables in `STRUCTURASAFE_DATA` with explicit `nn_*` NOT NULL constraints (zero `SYS_C...` names)
+  - [02_constraints.sql](database/ddl/02_constraints.sql) — Named `pk_*`, `uq_*`, 11 `fk_*` (with `ON DELETE CASCADE`, `ON DELETE SET NULL`, and `NO ACTION`), and `ck_*` constraints (`ENABLED` & `VALIDATED`)
+  - [03_indexes.sql](database/ddl/03_indexes.sql) — 10 FK indexes, 3 composite indexes, and 1 function-based index (`idx_bprop_upper_street`) in `STRUCTURASAFE_IDX`
+  - [04_views.sql](database/ddl/04_views.sql) — Reporting (`vw_permit_compliance_report`), summary `GROUP BY` (`vw_neighborhood_safety_summary`), `WITH READ ONLY` (`vw_active_stop_work_orders`), and `WITH CHECK OPTION` (`vw_scheduled_inspections`) views
+- **Staging, Cleaning & Data Loading (`database/dml/`):**
+  - [stg_building_permits.ctl](database/dml/stg_building_permits.ctl) & [05_staging_load.sql](database/dml/05_staging_load.sql) — Loaded all **198,900** raw CSV rows as text into `STG_BUILDING_PERMITS` via SQL*Loader (`0` rejected/bad rows)
+  - [06_clean.sql](database/dml/06_clean.sql) — Cleaned and typed **198,900** rows into `STG_BUILDING_PERMITS_CLEAN`, repairing 11 inverted `completed_date < issued_date` anomalies and logging all 7 ETL cleaning steps in `ETL_CLEANING_LOG`
+  - [07_load_tables.sql](database/dml/07_load_tables.sql) — Populated all 12 3NF tables in parent-to-child order: `PERMIT_TYPES` (8), `CONSTRUCTION_TYPES` (5), `NEIGHBORHOOD_ZONES` (158), `CONTRACTORS_ENGINEERS` (150), `BUILDING_PROPERTIES` (2,172), `PERMIT_APPLICATIONS` (2,356), `PERMIT_PROPERTY_LINKS` (2,546), `INSPECTION_TYPES` (4), `INSPECTION_RECORDS` (3,456), `STRUCTURAL_VIOLATIONS` (799), `OCCUPANCY_CERTIFICATES` (67), `AUDIT_LOG_EVENTS` (268)
+- **Testing & Validation (`database/tests/` & `queries/`):**
+  - [08_constraint_tests.sql](database/tests/08_constraint_tests.sql) — Demonstrated negative test rejections (`PK`, `UNIQUE`, `FK`, `NOT NULL`, `CHECK`) and `DEFAULT` values
+  - [09_cascade_tests.sql](database/tests/09_cascade_tests.sql) — Demonstrated `ON DELETE SET NULL`, `ON DELETE CASCADE`, and `NO ACTION` (`ORA-02292`)
+  - [10_validation.sql](database/tests/10_validation.sql) — Confirmed zero orphan rows across all 11 FKs and 100% `ENABLED` / `VALIDATED` table constraints
+  - [test_queries.sql](queries/test_queries.sql) — Multi-table joins, `GROUP BY ... HAVING`, correlated `EXISTS` subqueries, view queries/DML protection checks, and execution plan tests
+- **Test Output & Screenshots:** [phase4_tests_output.txt](screenshots/phase4_tests_output.txt) & [screenshots/](screenshots/)
+
+---
+
+## 12. Directory Structure
 ```text
 lin_20251SEN193_structuraSafe/
 ├── README.md
@@ -137,14 +161,31 @@ lin_20251SEN193_structuraSafe/
 │   ├── README.md
 │   └── raw_building_permits.csv
 ├── database/
-│   └── setup/
-│       ├── 01_create_pdb.sql
-│       ├── 02_create_user.sql
-│       ├── 03_tablespaces.sql
-│       ├── 04_archive_log.sql
-│       └── 05_verify.sql
+│   ├── setup/
+│   │   ├── 01_create_pdb.sql
+│   │   ├── 02_create_user.sql
+│   │   ├── 03_tablespaces.sql
+│   │   ├── 04_archive_log.sql
+│   │   └── 05_verify.sql
+│   ├── ddl/
+│   │   ├── 01_create_tables.sql
+│   │   ├── 02_constraints.sql
+│   │   ├── 03_indexes.sql
+│   │   └── 04_views.sql
+│   ├── dml/
+│   │   ├── stg_building_permits.ctl
+│   │   ├── 05_staging_load.sql
+│   │   ├── 06_clean.sql
+│   │   └── 07_load_tables.sql
+│   └── tests/
+│       ├── 08_constraint_tests.sql
+│       ├── 09_cascade_tests.sql
+│       └── 10_validation.sql
+├── queries/
+│   └── test_queries.sql
 ├── screenshots/
-│   └── 05_verify_output.txt
+│   ├── 05_verify_output.txt
+│   └── phase4_tests_output.txt
 ├── docs/
 │   ├── research/
 │   │   └── research_log.md
@@ -157,6 +198,7 @@ lin_20251SEN193_structuraSafe/
 │   │   └── business_process_explanation.pdf
 │   └── design/
 │       ├── normalization.md
+│       ├── StructuraSafe_ERD.drawio
 │       ├── erd.png
 │       └── data_dictionary.md
 ├── sql/

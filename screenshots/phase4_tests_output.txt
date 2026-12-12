@@ -1,0 +1,424 @@
+SQL> @database\tests\08_constraint_tests.sql
+
+CON_NAME                                                                                                                                                                            
+------------------------------                                                                                                                                                      
+GRPD_20251SEN193_LIN_SSAFE_DB                                                                                                                                                       
+USER is "LIN_ADMIN"
+[PASS - PK Rejected] ORA-00001: unique constraint (LIN_ADMIN.PK_PERMIT_TYPES) violated                                                                                              
+
+PL/SQL procedure successfully completed.
+
+[PASS - UNIQUE Rejected] ORA-00001: unique constraint (LIN_ADMIN.UQ_CONTRACTORS_LICENSE_NO) violated                                                                                
+
+PL/SQL procedure successfully completed.
+
+[PASS - FK Rejected] ORA-02291: integrity constraint (LIN_ADMIN.FK_PAPP_PTYPE) violated - parent key not found                                                                      
+
+PL/SQL procedure successfully completed.
+
+[PASS - NOT NULL Rejected] ORA-01400: cannot insert NULL into ("LIN_ADMIN"."CONTRACTORS_ENGINEERS"."LICENSE_NO")                                                                    
+
+PL/SQL procedure successfully completed.
+
+[PASS - CHECK Cost Rejected] ORA-02290: check constraint (LIN_ADMIN.CK_PAPP_EST_COST) violated                                                                                      
+
+PL/SQL procedure successfully completed.
+
+[PASS - CHECK Severity Rejected] ORA-02290: check constraint (LIN_ADMIN.CK_VIOL_SEVERITY) violated                                                                                  
+
+PL/SQL procedure successfully completed.
+
+[PASS - CHECK Date Rejected] ORA-02290: check constraint (LIN_ADMIN.CK_PAPP_DATES) violated                                                                                         
+
+PL/SQL procedure successfully completed.
+
+
+Savepoint created.
+
+
+1 row created.
+
+
+PERMIT_NUMBER                  CURRENT_STATUS                 S F ASSESSED_PERMIT_FEE FEE_STATUS                                                                                    
+------------------------------ ------------------------------ - - ------------------- --------------------                                                                          
+TEST-DEFAULT-01                FILED                          N N                   0 UNPAID                                                                                        
+
+
+Rollback complete.
+
+SQL> @database\tests\09_cascade_tests.sql
+
+CON_NAME                                                                                                                                                                            
+------------------------------                                                                                                                                                      
+GRPD_20251SEN193_LIN_SSAFE_DB                                                                                                                                                       
+USER is "LIN_ADMIN"
+
+Savepoint created.
+
+=== DEMO SETUP COMPLETE ===                                                                                                                                                         
+[1. ON DELETE SET NULL] Deleted contractor 159; DEMO-PERM-001 still exists with contractor_id IS NULL count = 1                                                                     
+[2. ON DELETE CASCADE] Child INSPECTION_RECORDS remaining for DEMO-PERM-001 = 0                                                                                                     
+[2. ON DELETE CASCADE] Grandchild STRUCTURAL_VIOLATIONS remaining = 0                                                                                                               
+[3. NO ACTION Rejected] Cannot delete certified permit DEMO-PERM-002 -> ORA-02292: integrity constraint (LIN_ADMIN.FK_OCERT_PERMIT) violated - child record found                   
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+
+SQL> @database\tests\10_validation.sql
+
+VALIDATED_AT                                                                                                                                                                        
+-------------------                                                                                                                                                                 
+PDB_NAME                                                                                                                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+DB_USER                                                                                                                                                                             
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+2026-12-12 21:01:30                                                                                                                                                                 
+GRPD_20251SEN193_LIN_SSAFE_DB                                                                                                                                                       
+LIN_ADMIN                                                                                                                                                                           
+                                                                                                                                                                                    
+
+
+STAGE_OR_TABLE                  ROW_COUNT                                                                                                                                           
+------------------------------ ----------                                                                                                                                           
+STG_BUILDING_PERMITS (Raw CSV)     198900                                                                                                                                           
+STG_BUILDING_PERMITS_CLEAN         198900                                                                                                                                           
+1. PERMIT_TYPES (Lookup)                8                                                                                                                                           
+2. CONSTRUCTION_TYPES (Lookup)          5                                                                                                                                           
+3. NEIGHBORHOOD_ZONES (Lookup)        158                                                                                                                                           
+4. CONTRACTORS_ENGINEERS              150                                                                                                                                           
+5. BUILDING_PROPERTIES               2172                                                                                                                                           
+6. PERMIT_APPLICATIONS               2356                                                                                                                                           
+7. PERMIT_PROPERTY_LINKS             2546                                                                                                                                           
+8. INSPECTION_TYPES (Lookup)            4                                                                                                                                           
+9. INSPECTION_RECORDS                3456                                                                                                                                           
+10. STRUCTURAL_VIOLATIONS             799                                                                                                                                           
+11. OCCUPANCY_CERTIFICATES             67                                                                                                                                           
+12. AUDIT_LOG_EVENTS                  268                                                                                                                                           
+
+14 rows selected.
+
+
+FK_CHECK           ORPHAN_ROWS                                                                                                                                                      
+------------------ -----------                                                                                                                                                      
+fk_papp_ptype                0                                                                                                                                                      
+fk_papp_contr                0                                                                                                                                                      
+fk_bprop_ex_constr           0                                                                                                                                                      
+fk_bprop_pr_constr           0                                                                                                                                                      
+fk_bprop_zone                0                                                                                                                                                      
+fk_pplink_permit             0                                                                                                                                                      
+fk_pplink_prop               0                                                                                                                                                      
+fk_irec_permit               0                                                                                                                                                      
+fk_irec_itype                0                                                                                                                                                      
+fk_viol_irec                 0                                                                                                                                                      
+fk_ocert_permit              0                                                                                                                                                      
+
+11 rows selected.
+
+
+C STATUS   VALIDATED     TOTAL_CONSTRAINTS                                                                                                                                          
+- -------- ------------- -----------------                                                                                                                                          
+C ENABLED  VALIDATED                    93                                                                                                                                          
+O ENABLED  NOT VALIDATED                 1                                                                                                                                          
+P ENABLED  VALIDATED                    13                                                                                                                                          
+R ENABLED  VALIDATED                    11                                                                                                                                          
+U ENABLED  VALIDATED                    10                                                                                                                                          
+V ENABLED  NOT VALIDATED                 1                                                                                                                                          
+
+6 rows selected.
+
+SQL> @queries\test_queries.sql
+
+RUN_TIME                                                                                                                                                                            
+-------------------                                                                                                                                                                 
+PDB_NAME                                                                                                                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+DB_USER                                                                                                                                                                             
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+2026-12-12 21:01:43                                                                                                                                                                 
+GRPD_20251SEN193_LIN_SSAFE_DB                                                                                                                                                       
+LIN_ADMIN                                                                                                                                                                           
+                                                                                                                                                                                    
+
+
+PERMIT_NUMBER                  PERMIT_TYPE_DEFINITION                                                                               CURRENT_STATUS                 BLOCK            
+------------------------------ ---------------------------------------------------------------------------------------------------- ------------------------------ ---------------  
+LOT             SITE_ADDRESS                                                                                                                                                        
+--------------- ---------------------------------------------------------------------------------------------------------------------------------------------                       
+NEIGHBORHOOD_NAME                                                                                    ZIPCODE                                                                        
+---------------------------------------------------------------------------------------------------- ----------                                                                     
+201505065519                   sign - erect                                                                                         EXPIRED                        0326             
+023             140 Ellis                                                                                                                                                           
+Tenderloin                                                                                           94102                                                                          
+                                                                                                                                                                                    
+201605278609                   additions alterations or repairs                                                                     WITHDRAWN                      0595             
+203             1647 Pacific                                                                                                                                                        
+Russian Hill                                                                                         94109                                                                          
+                                                                                                                                                                                    
+201611072166                   otc alterations permit                                                                               COMPLETE                       0156             
+011             1230 Pacific                                                                                                                                                        
+Nob Hill                                                                                             94109                                                                          
+                                                                                                                                                                                    
+201802020193                   otc alterations permit                                                                               ISSUED                         3569             
+017D            81 Hoff                                                                                                                                                             
+Mission                                                                                              94110                                                                          
+                                                                                                                                                                                    
+201802020193                   otc alterations permit                                                                               ISSUED                         3569             
+017D            77 Hoff                                                                                                                                                             
+Mission                                                                                              94110                                                                          
+                                                                                                                                                                                    
+201802020194                   otc alterations permit                                                                               ISSUED                         0149             
+018             988 Broadway                                                                                                                                                        
+Nob Hill                                                                                             94133                                                                          
+                                                                                                                                                                                    
+201802020194                   otc alterations permit                                                                               ISSUED                         0149             
+018             990 Broadway                                                                                                                                                        
+Nob Hill                                                                                             94133                                                                          
+                                                                                                                                                                                    
+201802020195                   otc alterations permit                                                                               FILED                          3602             
+071             633 Castro                                                                                                                                                          
+Castro/Upper Market                                                                                  94114                                                                          
+                                                                                                                                                                                    
+201802020197                   additions alterations or repairs                                                                     FILED                          2842             
+007             375 Woodside                                                                                                                                                        
+Twin Peaks                                                                                           94131                                                                          
+                                                                                                                                                                                    
+201802020198                   otc alterations permit                                                                               STOP_WORK_ORDER                1352             
+056             50 07th                                                                                                                                                             
+Inner Richmond                                                                                       94118                                                                          
+                                                                                                                                                                                    
+201802020199                   otc alterations permit                                                                               ISSUED                         3732             
+117             472 Tehama                                                                                                                                                          
+South of Market                                                                                      94103                                                                          
+                                                                                                                                                                                    
+201802020200                   otc alterations permit                                                                               ISSUED                         3774             
+067             501 02nd                                                                                                                                                            
+Financial District/South Beach                                                                       94107                                                                          
+                                                                                                                                                                                    
+M893328                        otc alterations permit                                                                               STOP_WORK_ORDER                0025             
+024             888 North Point                                                                                                                                                     
+Russian Hill                                                                                         94109                                                                          
+                                                                                                                                                                                    
+M893328                        otc alterations permit                                                                               STOP_WORK_ORDER                0025             
+024             884 North Point                                                                                                                                                     
+Russian Hill                                                                                         94109                                                                          
+                                                                                                                                                                                    
+
+14 rows selected.
+
+
+PERMIT_TYPE_DEFINITION                                                                               PERMIT_COUNT AVG_EST_COST TOTAL_ASSESSED_FEES                                  
+---------------------------------------------------------------------------------------------------- ------------ ------------ -------------------                                  
+otc alterations permit                                                                                       2145     72637.38          1902837.56                                  
+additions alterations or repairs                                                                              147    257295.14            566689.5                                  
+sign - erect                                                                                                   37      3372.05                5574                                  
+wall or painted sign                                                                                            9      1077.89                1350                                  
+new construction wood frame                                                                                     8    289000.13               34875                                  
+demolitions                                                                                                     6        37500                3450                                  
+
+6 rows selected.
+
+
+PERMIT_NUMBER                  CURRENT_STATUS                 ESTIMATED_COST ASSESSED_PERMIT_FEE FAILED_VISITS                                                                      
+------------------------------ ------------------------------ -------------- ------------------- -------------                                                                      
+201802221910                   STOP_WORK_ORDER                         45000                 675             1                                                                      
+201802221942                   STOP_WORK_ORDER                         17000                 255             1                                                                      
+201802221933                   STOP_WORK_ORDER                         15000                 225             1                                                                      
+201802211892                   STOP_WORK_ORDER                          8000                 150             1                                                                      
+201802211881                   STOP_WORK_ORDER                          7500                 150             1                                                                      
+201802221958                   STOP_WORK_ORDER                          5000                 150             1                                                                      
+201802211852                   STOP_WORK_ORDER                          2000                 150             1                                                                      
+201802221984                   STOP_WORK_ORDER                             1                 150             1                                                                      
+201802221994                   STOP_WORK_ORDER                             1                 150             1                                                                      
+M891767                        STOP_WORK_ORDER                                               150             1                                                                      
+M892667                        STOP_WORK_ORDER                                               150             1                                                                      
+M892307                        STOP_WORK_ORDER                                               150             1                                                                      
+M892209                        STOP_WORK_ORDER                                               150             1                                                                      
+M891547                        STOP_WORK_ORDER                                               150             1                                                                      
+M892447                        STOP_WORK_ORDER                                               150             1                                                                      
+
+15 rows selected.
+
+
+PERMIT_NUMBER                  PERMIT_TYPE_DEFINITION                                                                               CURRENT_STATUS                                  
+------------------------------ ---------------------------------------------------------------------------------------------------- ------------------------------                  
+SITE_ADDRESS                                                                                                                                                                        
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------             
+NEIGHBORHOOD_NAME                                                                                    CERTIFICATE_NUMBER                                                             
+---------------------------------------------------------------------------------------------------- ----------------------------------------                                       
+201802121045                   new construction                                                                                     FILED                                           
+900 Beach St                                                                                                                                                                        
+                                                                                                                                                                                    
+                                                                                                                                                                                    
+201802080768                   new construction                                                                                     FILED                                           
+1525 Pine St                                                                                                                                                                        
+Nob Hill                                                                                                                                                                            
+                                                                                                                                                                                    
+201802211851                   new construction                                                                                     FILED                                           
+681 Florida St                                                                                                                                                                      
+Mission                                                                                                                                                                             
+                                                                                                                                                                                    
+201802161503                   new construction                                                                                     FILED                                           
+188 Hooper St                                                                                                                                                                       
+Mission Bay                                                                                                                                                                         
+                                                                                                                                                                                    
+201802141219                   new construction wood frame                                                                          FILED                                           
+4250 26th St                                                                                                                                                                        
+Noe Valley                                                                                                                                                                          
+                                                                                                                                                                                    
+201802080799                   new construction wood frame                                                                          FILED                                           
+1918 Powell St                                                                                                                                                                      
+North Beach                                                                                                                                                                         
+                                                                                                                                                                                    
+201802060508                   new construction wood frame                                                                          FILED                                           
+2212 Lane St                                                                                                                                                                        
+Bayview Hunters Point                                                                                                                                                               
+                                                                                                                                                                                    
+201802060579                   new construction wood frame                                                                          FILED                                           
+431 Orizaba Av                                                                                                                                                                      
+Oceanview/Merced/Ingleside                                                                                                                                                          
+                                                                                                                                                                                    
+201802201736                   new construction wood frame                                                                          FILED                                           
+739 Madrid St                                                                                                                                                                       
+Excelsior                                                                                                                                                                           
+                                                                                                                                                                                    
+201802050404                   new construction wood frame                                                                          FILED                                           
+253 Chattanooga St                                                                                                                                                                  
+Noe Valley                                                                                                                                                                          
+                                                                                                                                                                                    
+
+10 rows selected.
+
+
+SUPERVISOR_DISTRICT                      NEIGHBORHOOD_NAME                                                                                    TOTAL_PERMITS STOP_WORK_PERMITS       
+---------------------------------------- ---------------------------------------------------------------------------------------------------- ------------- -----------------       
+FAILED_INSPECTIONS TOTAL_VIOLATION_FINES                                                                                                                                            
+------------------ ---------------------                                                                                                                                            
+2                                        Marina                                                                                                         107                12       
+                30                 93500                                                                                                                                            
+                                                                                                                                                                                    
+2                                        Pacific Heights                                                                                                 99                11       
+                35                 91000                                                                                                                                            
+                                                                                                                                                                                    
+1                                        Outer Richmond                                                                                                  91                14       
+                38                114000                                                                                                                                            
+                                                                                                                                                                                    
+1                                        Inner Richmond                                                                                                  45                 7       
+                21                 68500                                                                                                                                            
+                                                                                                                                                                                    
+2                                        Presidio Heights                                                                                                44                 3       
+                14                 31500                                                                                                                                            
+                                                                                                                                                                                    
+2                                        Russian Hill                                                                                                    36                 3       
+                11                 32000                                                                                                                                            
+                                                                                                                                                                                    
+2                                        Inner Richmond                                                                                                  17                 3       
+                 7                 26000                                                                                                                                            
+                                                                                                                                                                                    
+1                                        Lone Mountain/USF                                                                                               12                 1       
+                 3                  9500                                                                                                                                            
+                                                                                                                                                                                    
+2                                        Western Addition                                                                                                 9                 0       
+                 2                  3000                                                                                                                                            
+                                                                                                                                                                                    
+2                                        Seacliff                                                                                                         9                 1       
+                 2                  6500                                                                                                                                            
+                                                                                                                                                                                    
+1                                        Golden Gate Park                                                                                                 1                 0       
+                 1                  1500                                                                                                                                            
+                                                                                                                                                                                    
+2                                        Japantown                                                                                                        1                 0       
+                 1                  3000                                                                                                                                            
+                                                                                                                                                                                    
+
+12 rows selected.
+
+
+PERMIT_NUMBER                  FAILED_MILESTONE                                                                 SEVERITY_LEVEL            FINE_AMOUNT FINE_STATUS                   
+------------------------------ -------------------------------------------------------------------------------- ------------------------- ----------- --------------------          
+201802151371                   Structural Concrete & Framing                                                    CRITICAL_STOP_WORK               5000 UNPAID                        
+201802151375                   Structural Concrete & Framing                                                    MEDIUM                           1500 UNPAID                        
+201802151381                   Structural Concrete & Framing                                                    CRITICAL_STOP_WORK               5000 UNPAID                        
+201802151383                   Structural Concrete & Framing                                                    HIGH                             1500 UNPAID                        
+201802151386                   Structural Concrete & Framing                                                    MEDIUM                           1500 UNPAID                        
+M889707                        Structural Concrete & Framing                                                    CRITICAL_STOP_WORK               5000 PAID                          
+M889747                        Structural Concrete & Framing                                                    MEDIUM                           1500 UNPAID                        
+M889749                        Structural Concrete & Framing                                                    HIGH                             1500 UNPAID                        
+201802141297                   Structural Concrete & Framing                                                    CRITICAL_STOP_WORK               5000 UNPAID                        
+201802141304                   Structural Concrete & Framing                                                    MEDIUM                           1500 UNPAID                        
+
+10 rows selected.
+
+
+INSPECTION_ID PERMIT_NUMBER                  INSPECTOR_CODE                 SCHEDULED RESULT_STATUS                                                                                 
+------------- ------------------------------ ------------------------------ --------- --------------------                                                                          
+         1304 201802151374                   INSP-015                       12-MAR-18 SCHEDULED                                                                                     
+         1308 201802151376                   INSP-017                       17-MAR-18 SCHEDULED                                                                                     
+         1312 201802151380                   INSP-019                       12-MAR-18 SCHEDULED                                                                                     
+         1316 201802151382                   INSP-021                       12-MAR-18 SCHEDULED                                                                                     
+         1320 201802151385                   INSP-023                       12-MAR-18 SCHEDULED                                                                                     
+         1324 201802151387                   INSP-025                       12-MAR-18 SCHEDULED                                                                                     
+         1328 M889727                        INSP-002                       12-MAR-18 SCHEDULED                                                                                     
+         1332 M889748                        INSP-004                       12-MAR-18 SCHEDULED                                                                                     
+         1336 201802141296                   INSP-006                       12-MAR-18 SCHEDULED                                                                                     
+         1340 201802141299                   INSP-008                       12-MAR-18 SCHEDULED                                                                                     
+
+10 rows selected.
+
+[PASS - READ ONLY View Protected] ORA-42399: cannot perform a DML operation on a read-only view                                                                                     
+
+PL/SQL procedure successfully completed.
+
+[PASS - CHECK OPTION View Protected] ORA-01402: view WITH CHECK OPTION where-clause violation                                                                                       
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+Explained.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 183894687                                                                                                                                                          
+                                                                                                                                                                                    
+-----------------------------------------------------------------------------------------                                                                                           
+| Id  | Operation         | Name                | Rows  | Bytes | Cost (%CPU)| Time     |                                                                                           
+-----------------------------------------------------------------------------------------                                                                                           
+|   0 | SELECT STATEMENT  |                     |    21 |   735 |     9   (0)| 00:00:01 |                                                                                           
+|*  1 |  TABLE ACCESS FULL| BUILDING_PROPERTIES |    21 |   735 |     9   (0)| 00:00:01 |                                                                                           
+-----------------------------------------------------------------------------------------                                                                                           
+                                                                                                                                                                                    
+Predicate Information (identified by operation id):                                                                                                                                 
+---------------------------------------------------                                                                                                                                 
+                                                                                                                                                                                    
+   1 - filter(UPPER("STREET_NAME")='PACIFIC')                                                                                                                                       
+
+13 rows selected.
+
+
+Explained.
+
+
+PLAN_TABLE_OUTPUT                                                                                                                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 183894687                                                                                                                                                          
+                                                                                                                                                                                    
+-----------------------------------------------------------------------------------------                                                                                           
+| Id  | Operation         | Name                | Rows  | Bytes | Cost (%CPU)| Time     |                                                                                           
+-----------------------------------------------------------------------------------------                                                                                           
+|   0 | SELECT STATEMENT  |                     |    21 |   735 |     9   (0)| 00:00:01 |                                                                                           
+|*  1 |  TABLE ACCESS FULL| BUILDING_PROPERTIES |    21 |   735 |     9   (0)| 00:00:01 |                                                                                           
+-----------------------------------------------------------------------------------------                                                                                           
+                                                                                                                                                                                    
+Predicate Information (identified by operation id):                                                                                                                                 
+---------------------------------------------------                                                                                                                                 
+                                                                                                                                                                                    
+   1 - filter(UPPER("STREET_NAME")='PACIFIC')                                                                                                                                       
+
+13 rows selected.
+
+SQL> SPOOL OFF
