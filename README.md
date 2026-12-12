@@ -177,7 +177,26 @@ Implemented all database-layer business logic, milestone enforcement gates, bulk
 
 ---
 
-## 13. Directory Structure
+## 13. Phase VI – Advanced Programming and Auditing
+Implemented weekday/holiday DML enforcement triggers, autonomous auditing, least-privilege database roles, SQL injection protection, and real Oracle 21c SQL Trace / TKPROF optimization analysis inside `grpd_20251sen193_lin_ssafe_db`:
+
+- **Holiday Calendar & Audit Trail (`plsql/triggers/`):**
+  - [01_create_holidays_and_audit.sql](plsql/triggers/01_create_holidays_and_audit.sql) — `HOLIDAYS` table (seeded with upcoming-month holidays across Dec 2026–Feb 2027) & `DML_AUDIT_LOG` (`ALLOWED` / `DENIED`, user, timestamp, table, operation, record key, reason)
+  - [02_pkg_audit_security_and_fn.sql](plsql/triggers/02_pkg_audit_security_and_fn.sql) — `fn_check_weekday_or_holiday`, `pkg_audit_security`, `PRAGMA AUTONOMOUS_TRANSACTION` audit writer (`pr_log_dml_audit`), and controlled test-date helper
+- **Compound & Simple Triggers:**
+  - [03_trg_compound_permit_apps.sql](plsql/triggers/03_trg_compound_permit_apps.sql) — Compound Trigger (`trg_cmp_permit_app_guard`) on `PERMIT_APPLICATIONS` avoiding `ORA-04091` mutating-table errors
+  - [04_simple_triggers_protected_tables.sql](plsql/triggers/04_simple_triggers_protected_tables.sql) — 6 Simple Triggers protecting `CONTRACTORS_ENGINEERS`, `BUILDING_PROPERTIES`, `PERMIT_PROPERTY_LINKS`, `INSPECTION_RECORDS`, `STRUCTURAL_VIOLATIONS`, and `OCCUPANCY_CERTIFICATES`
+- **Access Control & SQL Injection Defense:**
+  - [05_security_and_sqli_protection.sql](plsql/triggers/05_security_and_sqli_protection.sql) — Read-only role `rl_ssafe_inspector_ro`, restricted user `ssafe_viewer` (blocked with `ORA-01031` / `ORA-00942`), and `sp_search_permit_safe` (strict regex whitelist + bind variables + autonomous SQLi logging)
+- **Audit Queries, Trace & Report:**
+  - [audit_log_queries.sql](queries/audit_log_queries.sql) — Summary counts, full audit trail, denied attempts, and upcoming-month holiday window queries
+  - [04_phase6_trigger_security_tests.sql](tests/04_phase6_trigger_security_tests.sql) & [05_trace_transactions.sql](tests/05_trace_transactions.sql) — Trigger, SQLi, RBAC, and trace runners
+  - [tx1_unoptimized_tkprof.txt](trace/tx1_unoptimized_tkprof.txt) vs. [tx2_optimized_tkprof.txt](trace/tx2_optimized_tkprof.txt) — Genuine TKPROF comparison (`0.78s`, 252 parses, 5,011 gets → `0.06s`, 2 parses, 41 gets: **13× faster**)
+  - [phase6_report.pdf](docs/phase6_report.pdf) & [phase6_tests_output.txt](screenshots/phase6_tests_output.txt)
+
+---
+
+## 14. Directory Structure
 ```text
 lin_20251SEN193_structuraSafe/
 ├── README.md
@@ -223,22 +242,35 @@ lin_20251SEN193_structuraSafe/
 │   │   └── 08_sp_batch_assess_late_fines.sql
 │   ├── packages/
 │   │   └── 09_pkg_compliance_engine.sql
+│   ├── triggers/
+│   │   ├── 01_create_holidays_and_audit.sql
+│   │   ├── 02_pkg_audit_security_and_fn.sql
+│   │   ├── 03_trg_compound_permit_apps.sql
+│   │   ├── 04_simple_triggers_protected_tables.sql
+│   │   └── 05_security_and_sqli_protection.sql
 │   └── analytics/
 │       ├── 01_rank_high_risk_neighborhoods.sql
 │       ├── 02_lag_lead_inspection_turnaround.sql
 │       ├── 03_running_total_monthly_fees_fines.sql
 │       └── 04_contractor_violation_share_ranking.sql
 ├── queries/
-│   └── test_queries.sql
+│   ├── test_queries.sql
+│   └── audit_log_queries.sql
+├── trace/
+│   ├── tx1_unoptimized_tkprof.txt
+│   └── tx2_optimized_tkprof.txt
 ├── tests/
 │   ├── 01_plsql_unit_tests.sql
 │   ├── 02_transaction_rollback_tests.sql
 │   ├── 03_run_analytics.sql
+│   ├── 04_phase6_trigger_security_tests.sql
+│   ├── 05_trace_transactions.sql
 │   └── phase5_test_results.md
 ├── screenshots/
 │   ├── 05_verify_output.txt
 │   ├── phase4_tests_output.txt
-│   └── phase5_tests_output.txt
+│   ├── phase5_tests_output.txt
+│   └── phase6_tests_output.txt
 ├── docs/
 │   ├── research/
 │   │   └── research_log.md
@@ -249,6 +281,7 @@ lin_20251SEN193_structuraSafe/
 │   ├── business_process/
 │   │   ├── business_process_diagram.pdf
 │   │   └── business_process_explanation.pdf
+│   ├── phase6_report.pdf
 │   └── design/
 │       ├── normalization.md
 │       ├── StructuraSafe_ERD.drawio

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>StructuraSafe — Phase VI Report: Advanced Programming & Auditing</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
+  }
+  body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: #1e293b;
+    line-height: 1.5;
+    font-size: 10.5pt;
+    margin: 0;
+    padding: 0;
+  }
+  .header-banner {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 18px 22px;
+    border-radius: 8px;
+    border-left: 6px solid #f59e0b;
+    margin-bottom: 18px;
+  }
+  .header-banner h1 {
+    margin: 0 0 4px 0;
+    font-size: 17pt;
+    color: #fbbf24;
+  }
+  .header-banner p {
+    margin: 2px 0;
+    font-size: 9.5pt;
+    color: #cbd5e1;
+  }
+  .meta-grid {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+    font-size: 9.5pt;
+  }
+  .meta-grid td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 10px;
+  }
+  .meta-grid td.label {
+    background: #f1f5f9;
+    font-weight: 700;
+    width: 22%;
+    color: #0f172a;
+  }
+  h2 {
+    color: #0f172a;
+    border-bottom: 2px solid #f59e0b;
+    padding-bottom: 4px;
+    margin-top: 20px;
+    margin-bottom: 10px;
+    font-size: 13pt;
+    page-break-after: avoid;
+  }
+  h3 {
+    color: #1e3a8a;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    font-size: 11pt;
+    page-break-after: avoid;
+  }
+  .qa-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #2563eb;
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+  }
+  .qa-card .q {
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px 0;
+    font-size: 9.2pt;
+    page-break-inside: avoid;
+  }
+  table.data-table th {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 7px 8px;
+    text-align: left;
+    border: 1px solid #334155;
+  }
+  table.data-table td {
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    vertical-align: top;
+  }
+  table.data-table tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .pass {
+    color: #15803d;
+    font-weight: 700;
+  }
+  .denied {
+    color: #b91c1c;
+    font-weight: 700;
+  }
+  pre.terminal {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.2pt;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    word-break: break-word;
+    page-break-inside: avoid;
+  }
+  .shot-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px;
+    margin: 10px 0 14px 0;
+    background: #ffffff;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .shot-box img {
+    max-width: 100%;
+    max-height: 215mm;
+    width: auto;
+    height: auto;
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+  }
+  .shot-caption {
+    font-size: 8.8pt;
+    color: #475569;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  code {
+    background: #e2e8f0;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-family: Consolas, monospace;
+    font-size: 9.2pt;
+  }
+  table.data-table th code {
+    background: #1e293b;
+    color: #fde68a;
+  }
+</style>
+</head>
+<body>
+
+<div class="header-banner">
+  <h1>Phase VI Report — Advanced Programming &amp; Auditing</h1>
+  <p><strong>Project:</strong> StructuraSafe: Urban Building Permit Inspection &amp; Structural Safety Compliance System</p>
+  <p><strong>Course:</strong> INSY 8311 — Database Development with PL/SQL (AUCA) &bull; Instructor: Eric Maniraguha</p>
+</div>
+
+<table class="meta-grid">
+  <tr>
+    <td class="label">Student Name</td><td>UDAHEMUKA Manzi Lin Shalom</td>
+    <td class="label">Student ID</td><td>20251SEN193 (Group D)</td>
+  </tr>
+  <tr>
+    <td class="label">Target PDB</td><td><code>GRPD_20251SEN193_LIN_SSAFE_DB</code></td>
+    <td class="label">Schema / Admin</td><td><code>LIN_ADMIN</code> (Oracle 21c)</td>
+  </tr>
+  <tr>
+    <td class="label">Mandatory Rule</td><td colspan="3">Employees cannot <code>INSERT</code>, <code>UPDATE</code>, or <code>DELETE</code> on weekdays (Monday–Friday) or on public holidays of the upcoming month stored in <code>HOLIDAYS</code>.</td>
+  </tr>
+</table>
+
+<h2>1. Implemented Architecture &amp; Protected Objects</h2>
+<table class="data-table">
+  <thead>
+    <tr><th>Script</th><th>Database Objects Created</th><th>Role in Phase VI</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>plsql/triggers/01_create_holidays_and_audit.sql</code></td><td><code>HOLIDAYS</code>, <code>DML_AUDIT_LOG</code>, sequences &amp; indexes</td><td>Stores public holiday calendar &amp; records every <code>ALLOWED</code>/<code>DENIED</code> attempt with user, timestamp, table &amp; op.</td></tr>
+    <tr><td><code>plsql/triggers/02_pkg_audit_security_and_fn.sql</code></td><td><code>pkg_audit_security</code>, <code>fn_check_weekday_or_holiday</code></td><td>Evaluates weekday &amp; upcoming-month holiday rule; writes autonomous audit commits.</td></tr>
+    <tr><td><code>plsql/triggers/03_trg_compound_permit_apps.sql</code></td><td><code>trg_cmp_permit_app_guard</code> (Compound Trigger)</td><td>Protects <code>PERMIT_APPLICATIONS</code> without mutating-table errors (<code>ORA-04091</code>).</td></tr>
+    <tr><td><code>plsql/triggers/04_simple_triggers_protected_tables.sql</code></td><td>6 Simple Triggers (<code>trg_contr_*</code>, <code>trg_bprop_*</code>, <code>trg_pplink_*</code>, <code>trg_irec_*</code>, <code>trg_viol_*</code>, <code>trg_ocert_*</code>)</td><td>Enforces weekday &amp; holiday block uniformly across all 6 remaining operational StructuraSafe tables.</td></tr>
+    <tr><td><code>plsql/triggers/05_security_and_sqli_protection.sql</code></td><td><code>rl_ssafe_inspector_ro</code>, <code>ssafe_viewer</code>, <code>sp_search_permit_safe</code></td><td>Least-privilege RBAC isolation + regex whitelist &amp; parameterized bind lookup defeating SQL injection.</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Answers to Phase VI Report Questions</h2>
+
+<div class="qa-card">
+  <div class="q">Q1. Holidays: How does your function decide which holidays belong to "the upcoming month", and what happens at the end of a month or a year?</div>
+  <div>Inside <code>pkg_audit_security.fn_check_dml_window</code>, the upcoming-month window is bounded dynamically from the reference date using <code>v_window_start := TRUNC(v_anchor_dt);</code> through <code>v_window_end := LAST_DAY(ADD_MONTHS(TRUNC(v_anchor_dt, 'MM'), 1));</code>. Using Oracle's native <code>ADD_MONTHS</code> and <code>LAST_DAY</code> rather than naive <code>SYSDATE + 30</code> or <code>EXTRACT(MONTH) + 1</code> ensures:
+    <br>&bull; <strong>Month-end safety:</strong> On Jan 31, <code>ADD_MONTHS</code> transitions cleanly into February (28 or 29 days in leap years) without skipping February or landing in March.
+    <br>&bull; <strong>Year-end rollover:</strong> In December 2026, <code>ADD_MONTHS(DATE '2026-12-01', 1)</code> rolls seamlessly into January 2027 (verified in our tests blocking <code>2027-01-01 New Year's Day</code> and <code>2026-12-26 Boxing Day</code>).
+    <br>&bull; Weekdays are checked using <code>TO_CHAR(v_eval_dt, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH')</code> so non-English session locales never bypass <code>MON–FRI</code> detection.
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="q">Q2. Triggers: Why did you need a compound trigger? What problem would you face if you used only simple triggers?</div>
+  <div><code>PERMIT_APPLICATIONS</code> uses a <strong>Compound Trigger</strong> (<code>trg_cmp_permit_app_guard</code>) combining <code>BEFORE STATEMENT</code>, <code>AFTER EACH ROW</code>, and <code>AFTER STATEMENT</code> blocks:
+    <br>&bull; <strong>Problem 1 avoided (<code>ORA-04091</code> Mutating Table Error):</strong> A simple row trigger (<code>FOR EACH ROW</code>) cannot run a <code>SELECT COUNT(*)</code> or cross-row check on the same table currently being modified without Oracle throwing <code>ORA-04091: table is mutating</code>. The compound trigger safely collects affected <code>permit_number</code> keys in <code>AFTER EACH ROW</code> and queries <code>PERMIT_APPLICATIONS</code> cleanly inside <code>AFTER STATEMENT</code> (recording post-DML row counts in <code>DML_AUDIT_LOG</code>).
+    <br>&bull; <strong>Problem 2 avoided (Redundant Statement Checks):</strong> Checking the holiday schedule in <code>BEFORE STATEMENT</code> evaluates the calendar rule <em>once per SQL statement</em> instead of repeating redundant table lookups across hundreds of rows during bulk DML. Simple triggers remain ideal on the 6 child/supporting tables where single-row key logging suffices.
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="q">Q3. Auditing: When an action is denied, the change is cancelled. How do you make sure the denied attempt is still saved in the audit log?</div>
+  <div><code>pkg_audit_security.pr_log_dml_audit</code> is compiled with <strong><code>PRAGMA AUTONOMOUS_TRANSACTION;</code></strong> and executes an explicit <code>COMMIT;</code> immediately after inserting into <code>DML_AUDIT_LOG</code>. Because an autonomous transaction runs in an independent transaction context separate from the caller's session, when the trigger subsequently executes <code>RAISE_APPLICATION_ERROR(-20601 / -20602, ...)</code> and Oracle rolls back the forbidden <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>, the <code>DENIED</code> audit entry remains permanently committed (proven by all <code>8</code> <code>DENIED</code> rows in <code>DML_AUDIT_LOG</code>).</div>
+</div>
+
+<div class="qa-card">
+  <div class="q">Q4. Performance: Using your TKPROF output, how do the two transactions differ in parse, execute and fetch counts and times? What would you change based on these results?</div>
+  <div>Both transactions retrieved identical logical compliance data across 250 permits plus a case-insensitive street lookup (<code>UPPER(street_name) = 'PACIFIC'</code>) inside PDB <code>GRPD_20251SEN193_LIN_SSAFE_DB</code>:
+    <table class="data-table">
+      <thead>
+        <tr><th>TKPROF Metric (Recursive SQL Totals)</th><th>TX1: Unoptimized (<code>SSAFE_TX1_UNOPT.trc</code>)</th><th>TX2: Optimized Bulk/Bind (<code>SSAFE_TX2_BULK.trc</code>)</th><th>Improvement</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Trace File Size / Unique SQLs</td><td>3,357 lines / 255 unique SQLs</td><td>157 lines / 5 unique SQLs</td><td class="pass">98.0% fewer statements</td></tr>
+        <tr><td>Parse Count &amp; Elapsed Time</td><td>252 parses / 0.62s (0.43s CPU)</td><td>2 parses / 0.03s (0.03s CPU)</td><td class="pass">99.2% fewer hard parses</td></tr>
+        <tr><td>Library Cache Parse Misses</td><td>252 misses</td><td>2 misses</td><td class="pass">Shared cursor reuse</td></tr>
+        <tr><td>Execute Count &amp; Elapsed Time</td><td>501 executes / 0.01s</td><td>2 executes / 0.00s</td><td class="pass">99.6% fewer executions</td></tr>
+        <tr><td>Fetch Count, Buffer Gets &amp; Time</td><td>503 fetches / 5,011 query gets / 0.14s</td><td>2 fetches / 41 query gets / 0.02s</td><td class="pass">99.2% fewer buffer reads</td></tr>
+        <tr><td><strong>Total Recursive Elapsed Time</strong></td><td><strong>0.78s (0.53s CPU)</strong></td><td><strong>0.06s (0.06s CPU)</strong></td><td class="pass"><strong>13.0&times; faster</strong></td></tr>
+      </tbody>
+    </table>
+    <strong>Changes Based on TKPROF Results:</strong> (1) Ban literal SQL concatenation in loops and enforce bind variables so Oracle reuses a single parsed plan instead of 252 hard parses; (2) replace N+1 row-by-row queries with single set-based joins + <code>BULK COLLECT</code>; (3) retain function-based index <code>IDX_BPROP_UPPER_STREET</code> so logical reads drop from 5,011 down to 41 blocks.
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="q">Q5. Access control: Who can do what in your database, and how did you enforce it?</div>
+  <div><strong>Least-Privilege Separation of Duties inside PDB:</strong>
+    <br>&bull; <code>LIN_ADMIN</code> owns the schema, holidays table, triggers, and audit logs.
+    <br>&bull; Role <code>rl_ssafe_inspector_ro</code> (assigned to restricted user <code>ssafe_viewer</code>) is granted <code>SELECT</code> ONLY on compliance views (<code>vw_permit_compliance_report</code>, <code>vw_neighborhood_safety_summary</code>, <code>vw_active_stop_work_orders</code>), read-only <code>SELECT</code> on <code>PERMIT_APPLICATIONS</code>, and <code>EXECUTE</code> on <code>sp_search_permit_safe</code>.
+    <br>&bull; Zero <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code> privileges are granted, and <code>DML_AUDIT_LOG</code> and <code>HOLIDAYS</code> are completely ungranted. Testing as <code>ssafe_viewer</code> proved reads succeed (<code>2,546</code> rows) while <code>INSERT INTO lin_admin.permit_applications</code> fails with <code>ORA-01031: insufficient privileges</code> and <code>DELETE FROM dml_audit_log</code> / <code>INSERT INTO holidays</code> fail with <code>ORA-00942</code>.
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="q">Q6. SQL injection: Where could SQL injection happen in your code, how did you test it, and how did you prevent it?</div>
+  <div><strong>Risk Vector:</strong> Dynamic permit search queries building <code>WHERE permit_number = ''' || p_input || ''''</code> via raw string concatenation. In our test, passing <code>'201802151371'' OR ''1''=''1'</code> into an unsanitized query bypassed filtering and dumped all <strong>2,356</strong> permit rows.
+    <br><strong>Prevention &amp; Test in <code>sp_search_permit_safe</code>:</strong> (1) Strict regex whitelist validation <code>REGEXP_LIKE(v_clean_input, '^[A-Za-z0-9\-]{1,30}$')</code> rejects quotes, semicolons, and comment sequences (<code>--</code>) before any SQL runs, logging an autonomous <code>DENIED / SQLI_CHECK</code> entry and raising <code>ORA-20650</code>; (2) Dynamic SQL uses parameterized bind variables (<code>USING v_clean_input</code>) so user data is never interpreted as SQL syntax. Both <code>' OR '1'='1'</code> and <code>'; DROP TABLE permit_applications--</code> were cleanly blocked.
+  </div>
+</div>
+
+<div class="qa-card">
+  <div class="q">Q7. Testing: Your rule depends on the current date. How did you test weekend and holiday behaviour on a normal weekday?</div>
+  <div>To test weekday, non-holiday weekend, current-month holiday, and upcoming-month holiday dates deterministically without altering the OS clock or breaking other CDB containers, <code>pkg_audit_security</code> provides a controlled test-date hook (<code>set_test_date(p_eval_date, p_anchor_date)</code> / <code>clear_test_date</code>). In normal operation, <code>get_effective_date</code> returns <code>SYSDATE</code>; during automated tests in <code>04_phase6_trigger_security_tests.sql</code>, setting simulated dates forced the real triggers on <code>PERMIT_APPLICATIONS</code>, <code>INSPECTION_RECORDS</code>, and <code>STRUCTURAL_VIOLATIONS</code> to execute real <code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code> statements against Monday (<code>2026-12-14</code> &rarr; <code>ORA-20601</code>), New Year's Day (<code>2027-01-01</code> &rarr; <code>ORA-20602</code>), Boxing Day weekend-holiday (<code>2026-12-26</code> &rarr; <code>ORA-20602</code>), and Saturday (<code>2026-12-12</code> &rarr; <code>ALLOWED</code>), restoring <code>SYSDATE</code> immediately afterward.</div>
+</div>
+
+<h2>3. Verification Matrix &amp; Captured Evidence</h2>
+<table class="data-table">
+  <thead>
+    <tr><th>Required Phase VI Check</th><th>Observed Database Outcome (<code>GRPD_20251SEN193_LIN_SSAFE_DB</code>)</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Weekday <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> denied</td><td>All blocked with clear <code>ORA-20601</code> message (Compound + Simple triggers)</td><td class="pass">PASS</td></tr>
+    <tr><td>Weekend <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> allowed</td><td><code>PH6-WKND-01</code> inserted, updated, linked to inspection <code>3485</code>, and deleted cleanly</td><td class="pass">PASS</td></tr>
+    <tr><td>Holiday <code>INSERT</code> denied</td><td>Blocked <code>2027-01-01</code> &amp; <code>2026-12-26</code> with clear <code>ORA-20602</code> holiday message</td><td class="pass">PASS</td></tr>
+    <tr><td>Every attempt audited (<code>ALLOWED</code> / <code>DENIED</code>)</td><td>All 14 test operations (8 <code>DENIED</code>, 6 <code>ALLOWED</code>) recorded in <code>DML_AUDIT_LOG</code></td><td class="pass">PASS</td></tr>
+    <tr><td>SQL injection blocked</td><td>Tautology &amp; stacked <code>DROP</code> rejected with <code>ORA-20650</code> &amp; audited</td><td class="pass">PASS</td></tr>
+    <tr><td>Restricted user blocked</td><td><code>SSAFE_VIEWER</code> hit <code>ORA-01031</code> on <code>permit_applications</code> &amp; <code>ORA-00942</code> on audit/holidays</td><td class="pass">PASS</td></tr>
+    <tr><td>TKPROF comparison</td><td>TX1 (0.78s, 252 misses, 5,011 gets) vs. TX2 (0.06s, 2 misses, 41 gets)</td><td class="pass">PASS</td></tr>
+  </tbody>
+</table>
+
+<div class="shot-box">
+  <img src="../screenshots/phase6_01_triggers_rules.png" alt="Phase VI Trigger Rules Test Output">
+  <div class="shot-caption">Evidence 1: Weekday (ORA-20601), Public Holiday (ORA-20602), and Weekend (ALLOWED) Trigger Enforcement</div>
+</div>
+
+<div class="shot-box">
+  <img src="../screenshots/phase6_02_sqli_and_privs.png" alt="Phase VI SQLi and Privileges Test Output">
+  <div class="shot-caption">Evidence 2: SQL Injection Prevention (ORA-20650) &amp; Least-Privilege User Blocking (ORA-01031 / ORA-00942)</div>
+</div>
+
+<div class="shot-box">
+  <img src="../screenshots/phase6_03_audit_log.png" alt="Phase VI Audit Log Output">
+  <div class="shot-caption">Evidence 3: DML_AUDIT_LOG Persisting Every ALLOWED and DENIED Attempt via Autonomous Transaction</div>
+</div>
+
+<div class="shot-box">
+  <img src="../screenshots/phase6_04_tkprof_compare.png" alt="Phase VI TKPROF Comparison">
+  <div class="shot-caption">Evidence 4: Genuine Oracle 21c TKPROF Summary Comparing TX1 (Unoptimized) vs. TX2 (Bulk &amp; Indexed)</div>
+</div>
+
+<h2>4. Student Feedback on Phase VI</h2>
+<div class="qa-card">
+  <div class="q">Q8. Feedback: What worked well in this phase, what was difficult, and what would you improve if you had more time?</div>
+  <div><strong>What worked well:</strong> Combining <code>PRAGMA AUTONOMOUS_TRANSACTION</code> with a Compound Trigger on <code>PERMIT_APPLICATIONS</code> made rule enforcement and forensic auditing clean and reliable. Seeing actual Oracle <code>TKPROF</code> numbers prove a 13&times; speedup and 99.2% reduction in buffer reads when switching from dynamic concatenation loops to <code>BULK COLLECT</code> + bind variables turned database tuning theory into measurable reality.
+    <br><br><strong>What was difficult:</strong> Ensuring weekday name matching (<code>MON–FRI</code>) never depends on OS locale, formatting raw Oracle trace files with <code>tkprof</code> from exact PDB diagnostic paths, and cleanly separating the compound trigger's <code>AFTER STATEMENT</code> count query so no mutating-table error occurred.
+    <br><br><strong>What to improve with more time:</strong> Add Oracle Virtual Private Database (VPD / Fine-Grained Access Control) row-level predicates so inspectors only view permits inside their assigned Supervisor District, replace static test-date variables with a Fine-Grained Audit policy (<code>DBMS_FGA</code>), and surface <code>DML_AUDIT_LOG</code> analytics live inside the upcoming Phase VII Streamlit dashboard.
+  </div>
+</div>
+
+</body>
+</html>

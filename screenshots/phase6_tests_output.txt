@@ -1,0 +1,223 @@
+SQL> @tests\04_phase6_trigger_security_tests.sql
+
+RUN_AT                                                                                                                                                                              
+-------------------                                                                                                                                                                 
+PDB_NAME                                                                                                                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+DB_USER                                                                                                                                                                             
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+2026-12-12 23:27:33                                                                                                                                                                 
+GRPD_20251SEN193_LIN_SSAFE_DB                                                                                                                                                       
+LIN_ADMIN                                                                                                                                                                           
+                                                                                                                                                                                    
+
+
+0 rows deleted.
+
+
+Commit complete.
+
+=== 1. FUNCTION TEST (WEEKDAY / WEEKEND / UPCOMING HOLIDAY) ===                                                                                                                     
+Mon 2026-12-14 -> DENIED_WEEKDAY: MONDAY (2026-12-14)                                                                                                                               
+Sat 2026-12-12 -> ALLOWED                                                                                                                                                           
+Fri 2027-01-01 (New Year Holiday, Anchor 2026-12-12) -> DENIED_HOLIDAY: New Year's Day (2027-01-01)                                                                                 
+Sat 2026-12-26 (Weekend Holiday, Anchor 2026-12-12) -> DENIED_HOLIDAY: Boxing Day / Weekend Holiday Boundary (2026-12-26)                                                           
+
+=== 2. WEEKDAY (MON 2026-12-14): INSERT / UPDATE / DELETE DENIED ===                                                                                                               
+[PASS - Weekday INSERT] ORA-20601: ACCESS DENIED on PERMIT_APPLICATIONS (INSERT): DENIED_WEEKDAY: MONDAY (2026-12-14). Employee DML is only allowed on non-holiday                  
+weekends.
+ORA-06512: at "LIN_ADMIN.TRG_CMP_PERMIT_APP_GUARD", line 50
+ORA-04088: error during execution of trigger 'LIN_ADMIN.TRG_CMP_PERMIT_APP_GUARD'                             
+[PASS - Weekday UPDATE] ORA-20601: ACCESS DENIED on PERMIT_APPLICATIONS (UPDATE): DENIED_WEEKDAY: MONDAY (2026-12-14). Employee DML is only allowed on non-holiday                  
+weekends.
+ORA-06512: at "LIN_ADMIN.TRG_CMP_PERMIT_APP_GUARD", line 50
+ORA-04088: error during execution of trigger 'LIN_ADMIN.TRG_CMP_PERMIT_APP_GUARD'                             
+[PASS - Weekday DELETE] ORA-20601: ACCESS DENIED on PERMIT_APPLICATIONS (DELETE): DENIED_WEEKDAY: MONDAY (2026-12-14). Employee DML is only allowed on non-holiday                  
+weekends.
+ORA-06512: at "LIN_ADMIN.TRG_CMP_PERMIT_APP_GUARD", line 50
+ORA-04088: error during execution of trigger 'LIN_ADMIN.TRG_CMP_PERMIT_APP_GUARD'                             
+[PASS - Simple Trigger Weekday INSERT] ORA-20601: ACCESS DENIED on INSPECTION_RECORDS (INSERT): DENIED_WEEKDAY: MONDAY (2026-12-14)
+ORA-06512: at                                   
+"LIN_ADMIN.TRG_IREC_WEEKDAY_HOLIDAY", line 17
+ORA-04088: error during execution of trigger 'LIN_ADMIN.TRG_IREC_WEEKDAY_HOLIDAY'                                                     
+
+=== 3. PUBLIC HOLIDAY DENIED ===                                                                                                                                                   
+[PASS - New Year Holiday INSERT] ORA-20602: ACCESS DENIED on PERMIT_APPLICATIONS (INSERT): DENIED_HOLIDAY: New Year's Day (2027-01-01). Changes are prohibited on upcoming public   
+holidays.
+ORA-06512: at "LIN_ADMIN.TRG_CMP_PERMIT_APP_GUARD", line 38
+ORA-04088: error during execution of trigger 'LIN_ADMIN.TRG_CMP_PERMIT_APP_GUARD'                             
+[PASS - Weekend-Holiday INSERT] ORA-20602: ACCESS DENIED on STRUCTURAL_VIOLATIONS (INSERT): DENIED_HOLIDAY: Boxing Day / Weekend Holiday Boundary (2026-12-26)
+ORA-06512: at        
+"LIN_ADMIN.TRG_VIOL_WEEKDAY_HOLIDAY", line 14
+ORA-04088: error during execution of trigger 'LIN_ADMIN.TRG_VIOL_WEEKDAY_HOLIDAY'                                                     
+
+=== 4. NON-HOLIDAY WEEKEND (SAT 2026-12-12): INSERT / UPDATE / DELETE ALLOWED ===                                                                                                  
+[PASS - Weekend INSERT] Created PH6-WKND-01 successfully.                                                                                                                           
+[PASS - Weekend UPDATE] Updated PH6-WKND-01 (1 row).                                                                                                                                
+[PASS - Weekend Simple Trigger INSERT] Added inspection_id=3483                                                                                                                     
+[PASS - Weekend DELETE] Cleaned up PH6-WKND-01 cleanly.                                                                                                                             
+
+PL/SQL procedure successfully completed.
+
+
+=== 5. SQL INJECTION PREVENTION & DEMONSTRATION ===                                                                                                                                
+[DEMO - Unsanitized Concatenation Risk] Payload returned ALL 2356 rows!                                                                                                             
+[PASS - Safe Lookup] SAFE LOOKUP SUCCEEDED for "M893328": matched 1 row(s).                                                                                                         
+[PASS - SQLi Tautology Blocked] ORA-20650: SECURITY BLOCKED: Suspect SQL injection payload or illegal characters rejected.                                                          
+[PASS - SQLi DDL Injection Blocked] ORA-20650: SECURITY BLOCKED: Suspect SQL injection payload or illegal characters rejected.                                                      
+
+PL/SQL procedure successfully completed.
+
+=== 6. LEAST-PRIVILEGE ACCESS CONTROL TEST (CONNECT AS SSAFE_VIEWER) ===
+Connected.
+
+PDB_NAME                                                                                                                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CURRENT_USER                                                                                                                                                                        
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+GRPD_20251SEN193_LIN_SSAFE_DB                                                                                                                                                       
+SSAFE_VIEWER                                                                                                                                                                        
+                                                                                                                                                                                    
+
+
+VISIBLE_COMPLIANCE_ROWS                                                                                                                                                             
+-----------------------                                                                                                                                                             
+                   2546                                                                                                                                                             
+
+INSERT INTO lin_admin.permit_applications (permit_number, permit_type_id, permit_creation_date)
+                      *
+ERROR at line 1:
+ORA-01031: insufficient privileges 
+
+
+DELETE FROM lin_admin.dml_audit_log
+                      *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+INSERT INTO lin_admin.holidays (holiday_date, holiday_name)
+                      *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+Connected.
+
+QUERIED_AT                                                                                                                                                                          
+-------------------                                                                                                                                                                 
+PDB_NAME                                                                                                                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+DB_USER                                                                                                                                                                             
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+2026-12-12 23:27:34                                                                                                                                                                 
+GRPD_20251SEN193_LIN_SSAFE_DB                                                                                                                                                       
+LIN_ADMIN                                                                                                                                                                           
+                                                                                                                                                                                    
+
+
+TABLE_NAME                 OPERATION_TY ACTION_RES TOTAL_ATTEMPTS                                                                                                                   
+-------------------------- ------------ ---------- --------------                                                                                                                   
+INSPECTION_RECORDS         DELETE       ALLOWED                 1                                                                                                                   
+INSPECTION_RECORDS         INSERT       ALLOWED                 1                                                                                                                   
+INSPECTION_RECORDS         INSERT       DENIED                  1                                                                                                                   
+PERMIT_APPLICATIONS        DELETE       ALLOWED                 1                                                                                                                   
+PERMIT_APPLICATIONS        DELETE       DENIED                  1                                                                                                                   
+PERMIT_APPLICATIONS        INSERT       ALLOWED                 1                                                                                                                   
+PERMIT_APPLICATIONS        INSERT       DENIED                  2                                                                                                                   
+PERMIT_APPLICATIONS        SQLI_CHECK   ALLOWED                 1                                                                                                                   
+PERMIT_APPLICATIONS        SQLI_CHECK   DENIED                  2                                                                                                                   
+PERMIT_APPLICATIONS        UPDATE       ALLOWED                 1                                                                                                                   
+PERMIT_APPLICATIONS        UPDATE       DENIED                  1                                                                                                                   
+STRUCTURAL_VIOLATIONS      INSERT       DENIED                  1                                                                                                                   
+
+12 rows selected.
+
+
+AUDIT_LOG_ID DB_USER      EVENT_TIME           DAY_OF_WEE TABLE_NAME                 OPERATION_TY ACTION_RES RECORD_KEY                                                             
+------------ ------------ -------------------- ---------- -------------------------- ------------ ---------- ----------------------                                                 
+REASON_MESSAGE                                                                                                                                                                      
+----------------------------------------------------                                                                                                                                
+           1 LIN_ADMIN    2026-12-12 23:27:34  MONDAY     PERMIT_APPLICATIONS        INSERT       DENIED     STATEMENT_BLOCKED                                                      
+DENIED_WEEKDAY: MONDAY (2026-12-14)                                                                                                                                                 
+                                                                                                                                                                                    
+           2 LIN_ADMIN    2026-12-12 23:27:34  MONDAY     PERMIT_APPLICATIONS        UPDATE       DENIED     STATEMENT_BLOCKED                                                      
+DENIED_WEEKDAY: MONDAY (2026-12-14)                                                                                                                                                 
+                                                                                                                                                                                    
+           3 LIN_ADMIN    2026-12-12 23:27:34  MONDAY     PERMIT_APPLICATIONS        DELETE       DENIED     STATEMENT_BLOCKED                                                      
+DENIED_WEEKDAY: MONDAY (2026-12-14)                                                                                                                                                 
+                                                                                                                                                                                    
+           4 LIN_ADMIN    2026-12-12 23:27:34  MONDAY     INSPECTION_RECORDS         INSERT       DENIED     3482                                                                   
+DENIED_WEEKDAY: MONDAY (2026-12-14)                                                                                                                                                 
+                                                                                                                                                                                    
+           5 LIN_ADMIN    2026-12-12 23:27:34  FRIDAY     PERMIT_APPLICATIONS        INSERT       DENIED     STATEMENT_BLOCKED                                                      
+DENIED_HOLIDAY: New Year's Day (2027-01-01)                                                                                                                                         
+                                                                                                                                                                                    
+           6 LIN_ADMIN    2026-12-12 23:27:34  SATURDAY   STRUCTURAL_VIOLATIONS      INSERT       DENIED     808                                                                    
+DENIED_HOLIDAY: Boxing Day / Weekend Holiday Boundar                                                                                                                                
+y (2026-12-26)                                                                                                                                                                      
+                                                                                                                                                                                    
+           7 LIN_ADMIN    2026-12-12 23:27:34  SATURDAY   PERMIT_APPLICATIONS        INSERT       ALLOWED    PH6-WKND-01                                                            
+Permitted non-holiday weekend window; post-DML permi                                                                                                                                
+t count=2357                                                                                                                                                                        
+                                                                                                                                                                                    
+           8 LIN_ADMIN    2026-12-12 23:27:34  SATURDAY   PERMIT_APPLICATIONS        UPDATE       ALLOWED    PH6-WKND-01                                                            
+Permitted non-holiday weekend window; post-DML permi                                                                                                                                
+t count=2357                                                                                                                                                                        
+                                                                                                                                                                                    
+           9 LIN_ADMIN    2026-12-12 23:27:34  SATURDAY   INSPECTION_RECORDS         INSERT       ALLOWED    3483                                                                   
+Permitted weekend maintenance window                                                                                                                                                
+                                                                                                                                                                                    
+          10 LIN_ADMIN    2026-12-12 23:27:34  SATURDAY   INSPECTION_RECORDS         DELETE       ALLOWED    3483                                                                   
+Permitted weekend maintenance window                                                                                                                                                
+                                                                                                                                                                                    
+          11 LIN_ADMIN    2026-12-12 23:27:34  SATURDAY   PERMIT_APPLICATIONS        DELETE       ALLOWED    PH6-WKND-01                                                            
+Permitted non-holiday weekend window; post-DML permi                                                                                                                                
+t count=2356                                                                                                                                                                        
+                                                                                                                                                                                    
+          12 LIN_ADMIN    2026-12-12 23:27:34  SATURDAY   PERMIT_APPLICATIONS        SQLI_CHECK   ALLOWED    M893328                                                                
+Validated safe lookup; matched_rows=1                                                                                                                                               
+                                                                                                                                                                                    
+          13 LIN_ADMIN    2026-12-12 23:27:34  SATURDAY   PERMIT_APPLICATIONS        SQLI_CHECK   DENIED     201802151371' OR '1'='                                                 
+                                                                                                             1                                                                      
+SQL Injection / malformed pattern blocked before SQL                                                                                                                                
+ execution                                                                                                                                                                          
+                                                                                                                                                                                    
+          14 LIN_ADMIN    2026-12-12 23:27:34  SATURDAY   PERMIT_APPLICATIONS        SQLI_CHECK   DENIED     M893328; DROP TABLE pe                                                 
+                                                                                                             rmit_applications--                                                    
+SQL Injection / malformed pattern blocked before SQL                                                                                                                                
+ execution                                                                                                                                                                          
+                                                                                                                                                                                    
+
+14 rows selected.
+
+
+AUDIT_LOG_ID DB_USER      SIMULATED_ TABLE_NAME                 OPERATION_TY RECORD_KEY             REASON_MESSAGE                                                                  
+------------ ------------ ---------- -------------------------- ------------ ---------------------- ----------------------------------------------------                            
+          14 LIN_ADMIN    2026-12-12 PERMIT_APPLICATIONS        SQLI_CHECK   M893328; DROP TABLE pe SQL Injection / malformed pattern blocked before SQL                            
+                                                                             rmit_applications--     execution                                                                      
+                                                                                                                                                                                    
+          13 LIN_ADMIN    2026-12-12 PERMIT_APPLICATIONS        SQLI_CHECK   201802151371' OR '1'=' SQL Injection / malformed pattern blocked before SQL                            
+                                                                             1                       execution                                                                      
+                                                                                                                                                                                    
+           6 LIN_ADMIN    2026-12-26 STRUCTURAL_VIOLATIONS      INSERT       808                    DENIED_HOLIDAY: Boxing Day / Weekend Holiday Boundar                            
+                                                                                                    y (2026-12-26)                                                                  
+                                                                                                                                                                                    
+           5 LIN_ADMIN    2027-01-01 PERMIT_APPLICATIONS        INSERT       STATEMENT_BLOCKED      DENIED_HOLIDAY: New Year's Day (2027-01-01)                                     
+           4 LIN_ADMIN    2026-12-14 INSPECTION_RECORDS         INSERT       3482                   DENIED_WEEKDAY: MONDAY (2026-12-14)                                             
+           3 LIN_ADMIN    2026-12-14 PERMIT_APPLICATIONS        DELETE       STATEMENT_BLOCKED      DENIED_WEEKDAY: MONDAY (2026-12-14)                                             
+           2 LIN_ADMIN    2026-12-14 PERMIT_APPLICATIONS        UPDATE       STATEMENT_BLOCKED      DENIED_WEEKDAY: MONDAY (2026-12-14)                                             
+           1 LIN_ADMIN    2026-12-14 PERMIT_APPLICATIONS        INSERT       STATEMENT_BLOCKED      DENIED_WEEKDAY: MONDAY (2026-12-14)                                             
+
+8 rows selected.
+
+
+HOLIDAY_ID HOLIDAY_DAY               HOLIDAY_NAME                                   HOLIDAY_SCOPE                  WINDOW_BUCKET                                                    
+---------- ------------------------- ---------------------------------------------- ------------------------------ --------------                                                   
+         1 2026-12-25 (FRI)          Christmas Day                                  NATIONAL                       CURRENT_MONTH                                                    
+         2 2026-12-26 (SAT)          Boxing Day / Weekend Holiday Boundary          PUBLIC                         CURRENT_MONTH                                                    
+         3 2027-01-01 (FRI)          New Year's Day                                 NATIONAL                       UPCOMING_MONTH                                                   
+         4 2027-01-02 (SAT)          Day After New Year's (Weekend Holiday Test)    PUBLIC                         UPCOMING_MONTH                                                   
+         5 2027-01-18 (MON)          Martin Luther King Jr. Day                     PUBLIC                         UPCOMING_MONTH                                                   
+
+SQL> SPOOL OFF
