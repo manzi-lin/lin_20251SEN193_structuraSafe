@@ -1,0 +1,62 @@
+SQL> @database\setup\05_verify.sql
+
+VERIFIED_AT            CURRENT_CONTAINER                                                                                                                                            
+---------------------- --------------------------------                                                                                                                             
+2026-11-16 18:31:27    CDB$ROOT                                                                                                                                                     
+
+
+Session altered.
+
+
+    CON_ID NAME                             OPEN_MODE  RES OPEN_TIME                                                                                                                
+---------- -------------------------------- ---------- --- ---------------------------------------------------------------------------                                              
+         4 GRPD_20251SEN193_LIN_SSAFE_DB    READ WRITE NO  12-DEC-26 06.01.29.451 PM +02:00                                                                                         
+
+
+CON_NAME                         INSTANCE_NAME      STATE          RES                                                                                                              
+-------------------------------- ------------------ -------------- ---                                                                                                              
+GRPD_20251SEN193_LIN_SSAFE_DB    orcl               OPEN           NO                                                                                                               
+
+
+Session altered.
+
+
+USERNAME        ACCOUNT_STATUS                   DEFAULT_TABLESPACE     TEMPORARY_TABLESPACE   CREATED                                                                              
+--------------- -------------------------------- ---------------------- ---------------------- ---------                                                                            
+LIN_ADMIN       OPEN                             STRUCTURASAFE_DATA     STRUCTURASAFE_TEMP     12-DEC-26                                                                            
+
+
+GRANTEE                                                                                                                          GRANTED_ROLE    ADM                                
+-------------------------------------------------------------------------------------------------------------------------------- --------------- ---                                
+LIN_ADMIN                                                                                                                        DBA             NO                                 
+LIN_ADMIN                                                                                                                        CONNECT         NO                                 
+LIN_ADMIN                                                                                                                        RESOURCE        NO                                 
+
+
+TABLESPACE_NAME        QUOTA                                                                                                                                                        
+---------------------- ---------------                                                                                                                                              
+STRUCTURASAFE_DATA     UNLIMITED                                                                                                                                                    
+STRUCTURASAFE_IDX      UNLIMITED                                                                                                                                                    
+
+
+TABLESPACE_NAME        FILE_NAME                                                     SIZE_MB AUT    NEXT_MB     MAX_MB                                                              
+---------------------- ---------------------------------------------------------- ---------- --- ---------- ----------                                                              
+STRUCTURASAFE_DATA     C:\APP\KIGALI\ORADATA\ORCL\ORCL\5C8E0480B2A44E41A5820DD57B        100 YES         10       1024                                                              
+                       4E51AB\DATAFILE\STRUCTURASAFE_DATA01.DBF                                                                                                                     
+                                                                                                                                                                                    
+STRUCTURASAFE_IDX      C:\APP\KIGALI\ORADATA\ORCL\ORCL\5C8E0480B2A44E41A5820DD57B         50 YES         10        500                                                              
+                       4E51AB\DATAFILE\STRUCTURASAFE_IDX01.DBF                                                                                                                      
+                                                                                                                                                                                    
+STRUCTURASAFE_TEMP     C:\APP\KIGALI\ORADATA\ORCL\ORCL\5C8E0480B2A44E41A5820DD57B         50 YES         10        500                                                              
+                       4E51AB\DATAFILE\STRUCTURASAFE_TEMP01.DBF                                                                                                                     
+                                                                                                                                                                                    
+
+
+Session altered.
+
+
+CDB_NAME        LOG_MODE     OPEN_MODE                                                                                                                                              
+--------------- ------------ --------------------                                                                                                                                   
+ORCL            ARCHIVELOG   READ WRITE                                                                                                                                             
+
+SQL> SPOOL OFF

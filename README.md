@@ -105,7 +105,28 @@ The untouched San Francisco Municipal Building Permits dataset (**198,900 record
 
 ---
 
-## 10. Directory Structure
+## 10. Phase III – Database (PDB) Creation
+Created and configured the Oracle Database 21c Pluggable Database environment for StructuraSafe with persistent saved state, dedicated project tablespaces, DBA user privileges, CDB-level `ARCHIVELOG` mode, and EM Express monitoring:
+
+- **PDB Name:** `grpd_20251sen193_lin_ssafe_db` (29 chars, `READ WRITE`, state saved)
+- **PDB Admin User:** `lin_admin` (`DBA` role inside the PDB, default tablespace `structurasafe_data`, temp tablespace `structurasafe_temp`, unlimited quota on data and index tablespaces)
+- **Tablespaces:**
+  - `structurasafe_data`: 100M, `AUTOEXTEND ON NEXT 10M MAXSIZE 1G`
+  - `structurasafe_idx`: 50M, `AUTOEXTEND ON NEXT 10M MAXSIZE 500M`
+  - `structurasafe_temp`: 50M, `AUTOEXTEND ON NEXT 10M MAXSIZE 500M`
+- **EM Express HTTPS Port:** `5593` (`https://localhost:5593/em`)
+- **Archive Logging:** Enabled `ARCHIVELOG` mode at the local CDB (`ORCL`) container level
+- **Setup Scripts:**
+  - [01_create_pdb.sql](database/setup/01_create_pdb.sql)
+  - [02_create_user.sql](database/setup/02_create_user.sql)
+  - [03_tablespaces.sql](database/setup/03_tablespaces.sql)
+  - [04_archive_log.sql](database/setup/04_archive_log.sql)
+  - [05_verify.sql](database/setup/05_verify.sql)
+- **Verification Output & Screenshots:** [screenshots/](screenshots/)
+
+---
+
+## 11. Directory Structure
 ```text
 lin_20251SEN193_structuraSafe/
 ├── README.md
@@ -115,6 +136,15 @@ lin_20251SEN193_structuraSafe/
 │   ├── dataset_card.md
 │   ├── README.md
 │   └── raw_building_permits.csv
+├── database/
+│   └── setup/
+│       ├── 01_create_pdb.sql
+│       ├── 02_create_user.sql
+│       ├── 03_tablespaces.sql
+│       ├── 04_archive_log.sql
+│       └── 05_verify.sql
+├── screenshots/
+│   └── 05_verify_output.txt
 ├── docs/
 │   ├── research/
 │   │   └── research_log.md
