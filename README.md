@@ -150,7 +150,34 @@ Designed the physical 3NF schema in Crow's-Foot notation, built all 12 tables wi
 
 ---
 
-## 12. Directory Structure
+## 12. Phase V – PL/SQL Development
+Implemented all database-layer business logic, milestone enforcement gates, bulk cursor processing, package encapsulation, transaction controls, and analytical window queries inside `grpd_20251sen193_lin_ssafe_db`:
+
+- **Design Answers & Inventory:** [plsql/README.md](plsql/README.md) (Questions 1–8 mapped to StructuraSafe architecture)
+- **Standalone Functions (`plsql/functions/`):**
+  - [01_fn_calc_permit_fee.sql](plsql/functions/01_fn_calc_permit_fee.sql) — Calculation function (`fn_calc_permit_fee`)
+  - [02_fn_validate_contractor.sql](plsql/functions/02_fn_validate_contractor.sql) — Validation function (`fn_validate_contractor`)
+  - [03_fn_is_milestone_ready.sql](plsql/functions/03_fn_is_milestone_ready.sql) — Dynamic prerequisite validation (`fn_is_milestone_ready`)
+  - [04_fn_get_permit_compliance_score.sql](plsql/functions/04_fn_get_permit_compliance_score.sql) — Lookup & compliance score (`fn_get_permit_compliance_score`)
+- **Standalone Procedures (`plsql/procedures/`):**
+  - [05_sp_register_permit_application.sql](plsql/procedures/05_sp_register_permit_application.sql) — Atomic permit intake (`IN`, `OUT`, `IN OUT`)
+  - [06_sp_record_inspection_result.sql](plsql/procedures/06_sp_record_inspection_result.sql) — Sequential inspection & auto `STOP_WORK_ORDER` (`IN`, `IN OUT`, `OUT`)
+  - [07_sp_issue_occupancy_certificate.sql](plsql/procedures/07_sp_issue_occupancy_certificate.sql) — Final occupancy clearance gate (`IN`, `OUT`)
+  - [08_sp_batch_assess_late_fines.sql](plsql/procedures/08_sp_batch_assess_late_fines.sql) — Explicit cursor + `BULK COLLECT LIMIT 100` + `FORALL` late-fee processor
+- **Package (`plsql/packages/`):**
+  - [09_pkg_compliance_engine.sql](plsql/packages/09_pkg_compliance_engine.sql) — `pkg_compliance_engine` spec + body grouping constants, shared exceptions, reinspection scheduling, violation settlement/reinstatement, bulk district sweep, and private hidden helpers (`pr_write_audit_log`, `fn_priv_count_open_defects`)
+- **Window-Function Analytics (`plsql/analytics/`):**
+  - [01_rank_high_risk_neighborhoods.sql](plsql/analytics/01_rank_high_risk_neighborhoods.sql) — `DENSE_RANK()`, `RANK()`, `NTILE(4)`
+  - [02_lag_lead_inspection_turnaround.sql](plsql/analytics/02_lag_lead_inspection_turnaround.sql) — `LAG()`, `LEAD()` turnaround gap analysis
+  - [03_running_total_monthly_fees_fines.sql](plsql/analytics/03_running_total_monthly_fees_fines.sql) — Cumulative running `SUM() OVER` & 3-month rolling `AVG() OVER`
+  - [04_contractor_violation_share_ranking.sql](plsql/analytics/04_contractor_violation_share_ranking.sql) — Partitioned Top-3 risk contractors (`ROW_NUMBER()`, share %)
+- **Testing & Evidence (`tests/` & `screenshots/`):**
+  - [01_plsql_unit_tests.sql](tests/01_plsql_unit_tests.sql), [02_transaction_rollback_tests.sql](tests/02_transaction_rollback_tests.sql), [03_run_analytics.sql](tests/03_run_analytics.sql)
+  - [phase5_test_results.md](tests/phase5_test_results.md) & [phase5_tests_output.txt](screenshots/phase5_tests_output.txt)
+
+---
+
+## 13. Directory Structure
 ```text
 lin_20251SEN193_structuraSafe/
 ├── README.md
@@ -174,6 +201,7 @@ lin_20251SEN193_structuraSafe/
 │   │   └── 04_views.sql
 │   ├── dml/
 │   │   ├── stg_building_permits.ctl
+│   │   ├── stg_building_permits.log
 │   │   ├── 05_staging_load.sql
 │   │   ├── 06_clean.sql
 │   │   └── 07_load_tables.sql
@@ -181,11 +209,36 @@ lin_20251SEN193_structuraSafe/
 │       ├── 08_constraint_tests.sql
 │       ├── 09_cascade_tests.sql
 │       └── 10_validation.sql
+├── plsql/
+│   ├── README.md
+│   ├── functions/
+│   │   ├── 01_fn_calc_permit_fee.sql
+│   │   ├── 02_fn_validate_contractor.sql
+│   │   ├── 03_fn_is_milestone_ready.sql
+│   │   └── 04_fn_get_permit_compliance_score.sql
+│   ├── procedures/
+│   │   ├── 05_sp_register_permit_application.sql
+│   │   ├── 06_sp_record_inspection_result.sql
+│   │   ├── 07_sp_issue_occupancy_certificate.sql
+│   │   └── 08_sp_batch_assess_late_fines.sql
+│   ├── packages/
+│   │   └── 09_pkg_compliance_engine.sql
+│   └── analytics/
+│       ├── 01_rank_high_risk_neighborhoods.sql
+│       ├── 02_lag_lead_inspection_turnaround.sql
+│       ├── 03_running_total_monthly_fees_fines.sql
+│       └── 04_contractor_violation_share_ranking.sql
 ├── queries/
 │   └── test_queries.sql
+├── tests/
+│   ├── 01_plsql_unit_tests.sql
+│   ├── 02_transaction_rollback_tests.sql
+│   ├── 03_run_analytics.sql
+│   └── phase5_test_results.md
 ├── screenshots/
 │   ├── 05_verify_output.txt
-│   └── phase4_tests_output.txt
+│   ├── phase4_tests_output.txt
+│   └── phase5_tests_output.txt
 ├── docs/
 │   ├── research/
 │   │   └── research_log.md

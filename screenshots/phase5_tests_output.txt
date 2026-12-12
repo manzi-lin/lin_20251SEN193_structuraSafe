@@ -1,0 +1,248 @@
+SQL> @tests\01_plsql_unit_tests.sql
+
+TESTED_AT                                                                                                                                                                           
+-------------------                                                                                                                                                                 
+PDB_NAME                                                                                                                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+DB_USER                                                                                                                                                                             
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+2026-12-12 22:29:15                                                                                                                                                                 
+GRPD_20251SEN193_LIN_SSAFE_DB                                                                                                                                                       
+LIN_ADMIN                                                                                                                                                                           
+                                                                                                                                                                                    
+
+
+OBJECT_NAME                        OBJECT_TYPE      STATUS                                                                                                                          
+---------------------------------- ---------------- ----------                                                                                                                      
+FN_CALC_PERMIT_FEE                 FUNCTION         VALID                                                                                                                           
+FN_GET_PERMIT_COMPLIANCE_SCORE     FUNCTION         VALID                                                                                                                           
+FN_IS_MILESTONE_READY              FUNCTION         VALID                                                                                                                           
+FN_VALIDATE_CONTRACTOR             FUNCTION         VALID                                                                                                                           
+PKG_COMPLIANCE_ENGINE              PACKAGE          VALID                                                                                                                           
+PKG_COMPLIANCE_ENGINE              PACKAGE BODY     VALID                                                                                                                           
+SP_BATCH_ASSESS_LATE_FINES         PROCEDURE        VALID                                                                                                                           
+SP_ISSUE_OCCUPANCY_CERTIFICATE     PROCEDURE        VALID                                                                                                                           
+SP_RECORD_INSPECTION_RESULT        PROCEDURE        VALID                                                                                                                           
+SP_REGISTER_PERMIT_APPLICATION     PROCEDURE        VALID                                                                                                                           
+
+10 rows selected.
+
+
+COMPILATION_ERROR_COUNT                                                                                                                                                             
+-----------------------                                                                                                                                                             
+                      0                                                                                                                                                             
+
+
+Savepoint created.
+
+=== STRUCTURASAFE PHASE V UNIT TEST SUITE ===                                                                                                                                       
+FN1-NORMAL     | PASS   | Cost=100000, Struct=Y -> Expected=2000, Actual=2000                                                                                                       
+FN1-EDGE       | PASS   | Cost=0 (min floor boundary) -> Expected=150, Actual=150                                                                                                   
+FN1-INVALID    | PASS   | Negative cost rejected -> ORA-20001: Permit fee calculation failed: estimated cost cannot be negative.                                                    
+FN2-NORMAL     | PASS   | Active contractor on exact expiry date -> Actual=VALID                                                                                                    
+FN2-EDGE       | PASS   | Active contractor 1 day past expiry -> Actual=EXPIRED                                                                                                     
+FN2-INVALID1   | PASS   | Suspended contractor check -> Actual=SUSPENDED                                                                                                            
+FN2-INVALID2   | PASS   | Unknown contractor ID 999999 -> Actual=NOT_FOUND                                                                                                          
+SP5-NORMAL     | PASS   | [UT-INTAKE-01] Registered permit PH5-UT-PERM-01 with assessed fee $1,600.00                                                                               
+SP5-EDGE       | PASS   | [UT-EDGE-ZERO] Registered permit PH5-UT-PERM-02 with assessed fee $150.00                                                                                 
+SP5-INVALID    | PASS   | Expired contractor rejected -> ORA-20004: Registration failed: contractor status is EXPIRED (must be VALID/ACTIVE).                                       
+FN3-NORMAL     | PASS   | Phase 1 readiness on new permit -> Actual=READY                                                                                                           
+FN3-BLOCKED    | PASS   | Phase 2 readiness before Phase 1 PASS -> Actual=MISSING_PREREQUISITE                                                                                      
+FN3-STOPPED    | PASS   | Stopped permit check -> Actual=PERMIT_STOPPED                                                                                                             
+SP6-INVALID1   | PASS   | Out-of-order Phase 2 blocked -> ORA-20010: Inspection blocked: prior mandatory milestone(s) have not PASSED for permit PH5-UT-PERM-01.                    
+SP6-NORMAL     | PASS   | Phases 1..4 PASSED sequentially; last insp_id=3463                                                                                                        
+SP6-CRITICAL   | PASS   | Critical failure escalated PH5-UT-PERM-02 to STOP_WORK_ORDER                                                                                              
+FN4-EDGE       | PASS   | STOP_WORK_ORDER score cap check -> Score=0                                                                                                                
+FN4-INVALID    | PASS   | Missing permit rejected -> ORA-20006: Compliance scoring failed: permit_number "DOES-NOT-EXIST" does not exist.                                           
+SP7-INVALID    | PASS   | Unpaid fee blocked occupancy -> ORA-20022: Occupancy blocked: permit PH5-UT-PERM-01 has unpaid permit fees (UNPAID).                                      
+SP7-NORMAL     | PASS   | Issued OC-2026-PH5-UT-PERM-01 with compliance score=100                                                                                                   
+SP8-EDGE       | PASS   | Past cutoff DATE 2000-01-01 updated rows=0                                                                                                                
+SP8-NORMAL     | PASS   | Bulk updated rows=598; Total added=$159350                                                                                                                
+SP8-INVALID    | PASS   | Negative penalty rejected -> ORA-20030: Late fine assessment rejected: p_penalty_pct must be > 0 and <= 1.0 (e.g. 0.10 for 10%).                          
+PKG-OCC-YES    | PASS   | Occupiable check -> YES                                                                                                                                   
+PKG-OCC-NO     | PASS   | Stopped check -> BLOCKED: Permit status is STOP_WORK_ORDER                                                                                                
+PKG-RES-INV    | PASS   | Underpayment rejected -> ORA-20041: Payment rejected: amount $100 is less than due fine $5500.                                                            
+PKG-RES-OK     | PASS   | Restored=YES; RCPT-8801 [SETTLED $5,500.00]                                                                                                               
+PKG-REINSP     | PASS   | Scheduled reinspection ID=3465                                                                                                                            
+PKG-SWEEP-OK   | PASS   | District 2 evaluated=330 permits; Avg Score=38.01                                                                                                         
+PKG-SWEEP-INV  | PASS   | Invalid district rejected -> ORA-20043: District sweep failed: supervisor_district must be between 1 and 20.                                              
+PKG-PRIVATE    | PASS   | Private helper blocked externally -> ORA-06550: line 1, column 29:
+PLS-00302: component 'PR_WRITE_AUDIT_LOG' must be declared                             
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+
+SQL> @tests\02_transaction_rollback_tests.sql
+
+RUN_AT                                                                                                                                                                              
+-------------------                                                                                                                                                                 
+PDB_NAME                                                                                                                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+DB_USER                                                                                                                                                                             
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+2026-12-12 22:30:14                                                                                                                                                                 
+GRPD_20251SEN193_LIN_SSAFE_DB                                                                                                                                                       
+LIN_ADMIN                                                                                                                                                                           
+                                                                                                                                                                                    
+
+=== TEST A: MULTI-STEP TRANSACTION PARTIAL FAILURE ROLLBACK ===                                                                                                                     
+BEFORE -> Permits=2356, Links=2546, Insp=3456, Audit=268                                                                                                                            
+Step 1 succeeded temporarily (uncommitted): [TX-ROLLBACK-PROOF] Registered permit TX-ROLLBACK-99 with assessed fee $900.00                                                          
+Step 2 failed mid-transaction -> ORA-20010: Inspection blocked: prior mandatory milestone(s) have not PASSED for permit TX-ROLLBACK-99.                                             
+Issued ROLLBACK TO sp_tx_demo.                                                                                                                                                      
+AFTER  -> Permits=2356, Links=2546, Insp=3456, Audit=268                                                                                                                            
+[PASS] Multi-step failure left all database tables 100% unchanged.                                                                                                                  
+
+PL/SQL procedure successfully completed.
+
+=== TEST B: END-TO-END CALLER COMMIT + PROCEDURE SAVEPOINT ISOLATION ===                                                                                                            
+Sub-call rejected cleanly while keeping parent permit intact: ORA-20015: Violation penalty cannot be negative.                                                                      
+[PASS] Committed certificate OC-2026-TX-COMMIT-01 persisted cleanly (rows=1, score=100).                                                                                            
+[CLEANUP] Temporary demo TX-COMMIT-01 cleaned cleanly.                                                                                                                              
+
+PL/SQL procedure successfully completed.
+
+SQL> @tests\03_run_analytics.sql
+
+ANALYTICS_RUN_AT                                                                                                                                                                    
+-------------------                                                                                                                                                                 
+PDB_NAME                                                                                                                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+DB_USER                                                                                                                                                                             
+--------------------------------------------------------------------------------------------------------------------------------                                                    
+2026-12-12 22:30:28                                                                                                                                                                 
+GRPD_20251SEN193_LIN_SSAFE_DB                                                                                                                                                       
+LIN_ADMIN                                                                                                                                                                           
+                                                                                                                                                                                    
+
+
+  DISTRICT NEIGHBORHOOD_NAME                  TOTAL_PERMITS STOP_WORK_CNT VIOLATION_CNT TOTAL_FINES DISTRICT_RISK_RANK CITYWIDE_RISK_RANK RISK_TIER                                 
+---------- ---------------------------------- ------------- ------------- ------------- ----------- ------------------ ------------------ ----------------                          
+         6 Financial District/South Beach               169            20            49      143500                  1                  2 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         4 Sunset/Parkside                              118            21            43      138000                  1                  1 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         1 Outer Richmond                                91            14            38      114000                  1                  5 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         7 West of Twin Peaks                           101            17            29      113000                  1                  3 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         3 Financial District/South Beach               128            13            40      111500                  1                  6 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         3 Nob Hill                                      79            15            31      109000                  2                  4 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         9 Mission                                       99             7            28       95500                  1                 14 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         2 Marina                                       107            12            30       93500                  1                  7 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         2 Pacific Heights                               99            11            35       91000                  2                  8 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         9 Bernal Heights                                84             8            24       83000                  2                 11 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         8 Noe Valley                                    88            10            28       78500                  1                  9 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         8 Mission                                       43            10            20       71500                  2                 10 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         1 Inner Richmond                                45             7            21       68500                  2                 15 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+        10 Bayview Hunters Point                         87             8            26       67000                  1                 12 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         8 Castro/Upper Market                           78             7            24       65000                  3                 16 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         5 Haight Ashbury                                45             8            18       60000                  1                 13 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         6 South of Market                               60             6            24       57000                  2                 18 TIER 1 (CRITICAL                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+        10 Potrero Hill                                  63             5            22       57000                  2                 19 TIER 2 (ELEVATED                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+         6 Tenderloin                                    42             7            17       50000                  3                 17 TIER 2 (ELEVATED                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+
+  DISTRICT NEIGHBORHOOD_NAME                  TOTAL_PERMITS STOP_WORK_CNT VIOLATION_CNT TOTAL_FINES DISTRICT_RISK_RANK CITYWIDE_RISK_RANK RISK_TIER                                 
+---------- ---------------------------------- ------------- ------------- ------------- ----------- ------------------ ------------------ ----------------                          
+         5 Hayes Valley                                  59             3            23       49500                  2                 22 TIER 2 (ELEVATED                          
+                                                                                                                                          )                                         
+                                                                                                                                                                                    
+
+20 rows selected.
+
+
+PERMIT_NUMBER           SEQ CURRENT_MILESTONE              RESULT_STATUS  MILESTONE_ PREV_DATE  DAYS_SINCE_PREV_PHASE NEXT_MILESTONE                                                
+---------------- ---------- ------------------------------ -------------- ---------- ---------- --------------------- ------------------------------                                
+201611072166              1 Excavation & Foundation        PASSED         2017-07-29                                0 Structural Concrete & Framing                                 
+201611072166              2 Structural Concrete & Framing  PASSED         2017-08-08 2017-07-29                    10 MEP & Fire Protection                                         
+201611072166              3 MEP & Fire Protection          PASSED         2017-08-18 2017-08-08                    10 Final Occupancy Audit                                         
+201611072166              4 Final Occupancy Audit          PASSED         2017-08-28 2017-08-18                    10 FINAL_STAGE_REACHED                                           
+201802020208              1 Excavation & Foundation        PASSED         2018-02-13                                0 Structural Concrete & Framing                                 
+201802020208              2 Structural Concrete & Framing  PASSED         2018-02-23 2018-02-13                    10 MEP & Fire Protection                                         
+201802020208              3 MEP & Fire Protection          PASSED         2018-03-05 2018-02-23                    10 Final Occupancy Audit                                         
+201802020208              4 Final Occupancy Audit          PASSED         2018-03-15 2018-03-05                    10 FINAL_STAGE_REACHED                                           
+201802020275              1 Excavation & Foundation        PASSED         2018-02-13                                0 Structural Concrete & Framing                                 
+201802020275              2 Structural Concrete & Framing  PASSED         2018-02-23 2018-02-13                    10 MEP & Fire Protection                                         
+201802020275              3 MEP & Fire Protection          PASSED         2018-03-05 2018-02-23                    10 Final Occupancy Audit                                         
+201802020275              4 Final Occupancy Audit          PASSED         2018-03-15 2018-03-05                    10 FINAL_STAGE_REACHED                                           
+201802020292              1 Excavation & Foundation        PASSED         2018-02-13                                0 Structural Concrete & Framing                                 
+201802020292              2 Structural Concrete & Framing  PASSED         2018-02-23 2018-02-13                    10 MEP & Fire Protection                                         
+201802020292              3 MEP & Fire Protection          PASSED         2018-03-05 2018-02-23                    10 Final Occupancy Audit                                         
+201802020292              4 Final Occupancy Audit          PASSED         2018-03-15 2018-03-05                    10 FINAL_STAGE_REACHED                                           
+201802020297              1 Excavation & Foundation        PASSED         2018-02-16                                0 Structural Concrete & Framing                                 
+201802020297              2 Structural Concrete & Framing  PASSED         2018-02-26 2018-02-16                    10 MEP & Fire Protection                                         
+201802020297              3 MEP & Fire Protection          PASSED         2018-03-08 2018-02-26                    10 Final Occupancy Audit                                         
+201802020297              4 Final Occupancy Audit          PASSED         2018-03-18 2018-03-08                    10 FINAL_STAGE_REACHED                                           
+201802050315              1 Excavation & Foundation        PASSED         2018-02-16                                0 Structural Concrete & Framing                                 
+201802050315              2 Structural Concrete & Framing  PASSED         2018-02-26 2018-02-16                    10 MEP & Fire Protection                                         
+201802050315              3 MEP & Fire Protection          PASSED         2018-03-08 2018-02-26                    10 Final Occupancy Audit                                         
+201802050315              4 Final Occupancy Audit          PASSED         2018-03-18 2018-03-08                    10 FINAL_STAGE_REACHED                                           
+
+24 rows selected.
+
+
+FILING_MON PERMITS_FILED MONTHLY_FEES RUNNING_TOTAL_FEES MONTHLY_FINES RUNNING_TOTAL_FINES ROLLING_3MO_AVG_COST                                                                     
+---------- ------------- ------------ ------------------ ------------- ------------------- --------------------                                                                     
+2015-05                1          150                150             0                   0                 4000                                                                     
+2016-05                1          300                450             0                   0                12000                                                                     
+2016-11                1          150                600             0                   0              8666.67                                                                     
+2018-02             2353   3589826.06         3590426.06       2133000             2133000             49360.43                                                                     
+
+
+SPECIALIZATION      SPEC_RANK ENGINEER_COD LICENSE_NO     ACCOUNT_STA TOTAL_PERMITS TOTAL_VIOLATIONS TOTAL_FINES PCT_OF_SPEC_FINES PCT_OF_CITY_FINES                                
+------------------ ---------- ------------ -------------- ----------- ------------- ---------------- ----------- ----------------- -----------------                                
+Civil                       1 ENG-0036     SF-ENG-10036   ACTIVE                 18                7       21000              5.89               .98                                
+Civil                       2 ENG-0076     SF-ENG-10076   ACTIVE                 20               11       20000              5.61               .94                                
+Civil                       3 ENG-0066     SF-ENG-10066   ACTIVE                 19                6       19500              5.47               .91                                
+Fire Safety                 1 ENG-0017     SF-ENG-10017   ACTIVE                 17               10       29000              6.29              1.36                                
+Fire Safety                 2 ENG-0052     SF-ENG-10052   ACTIVE                 19                7       28000              6.07              1.31                                
+Fire Safety                 3 ENG-0037     SF-ENG-10037   ACTIVE                 24                9       24000              5.21              1.13                                
+General Building            1 ENG-0144     SF-ENG-10144   ACTIVE                 22               10       32500              7.22              1.52                                
+General Building            2 ENG-0139     SF-ENG-10139   ACTIVE                 17                7       28000              6.22              1.31                                
+General Building            3 ENG-0004     SF-ENG-10004   ACTIVE                 25               11       27000                 6              1.27                                
+MEP Systems                 1 ENG-0038     SF-ENG-10038   ACTIVE                 22                8       29500              6.34              1.38                                
+MEP Systems                 2 ENG-0008     SF-ENG-10008   ACTIVE                 20               11       27000               5.8              1.27                                
+MEP Systems                 3 ENG-0003     SF-ENG-10003   ACTIVE                 18                8       26000              5.59              1.22                                
+Structural                  1 ENG-0100     SF-ENG-10100   ACTIVE                 18                9       31000              7.75              1.45                                
+Structural                  2 ENG-0015     SF-ENG-10015   EXPIRED                16                6       26500              6.63              1.24                                
+Structural                  3 ENG-0005     SF-ENG-10005   ACTIVE                 23                9       24000                 6              1.13                                
+
+15 rows selected.
+
+SQL> SPOOL OFF
