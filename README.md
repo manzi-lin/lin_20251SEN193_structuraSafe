@@ -11,6 +11,8 @@
 - **Project Title:** StructuraSafe: Urban Building Permit Inspection & Structural Safety Compliance System
 - **Student Name:** UDAHEMUKA Manzi Lin Shalom
 - **Student ID:** 20251SEN193
+- **Class Group:** Group D (`grpd`)
+- **Target Oracle PDB:** `grpd_20251sen193_lin_ssafe_db` (Admin Schema: `lin_admin`, Read-Only User: `ssafe_viewer`)
 - **Repository Name:** `lin_20251SEN193_structuraSafe`
 - **GitHub URL:** https://github.com/manzi-lin/lin_20251SEN193_structuraSafe
 - **Domain:** Civil Engineering, Urban Construction & Municipal Safety Regulation
@@ -37,9 +39,10 @@ To design, model, and deploy a robust, 3NF-normalized Oracle PL/SQL relational d
 ## 4. Real-World Data Source
 - **Dataset:** San Francisco Municipal Building Permits and Structural Compliance Dataset (Kaggle / San Francisco Open Data Portal).
 - **Direct Kaggle URL:** https://www.kaggle.com/datasets/aparnashastry/building-permit-applications-data
-- **Volume:** Over 198,000 historical municipal construction records (sample of 1,500–3,000 loaded into Oracle).
-- **Licence:** Creative Commons / Open Data Commons (allows educational use).
+- **Volume:** **198,900 records × 43 columns** (~18.9 MB compressed / ~179 MB raw CSV in `data/raw/Building_Permits.csv`; 2,356 master permits and 2,546 parcel links modeled in core 3NF tables).
+- **Licence:** Open Data Commons Public Domain Dedication & License (PDDL) / Creative Commons (educational use allowed).
 - **Privacy:** Verified free of personal identifiable information (PII).
+- **Dataset Card & Quality Audit:** [data/dataset_card.md](data/dataset_card.md)
 - **Attributes:** Permit Number, Permit Type, Current Status, Filed Date, Issued Date, Completed Date, Structural Notification, Proposed Stories, Estimated Cost, Street Name, Zipcode, Record ID.
 
 ---
@@ -101,7 +104,9 @@ The untouched San Francisco Municipal Building Permits dataset (**198,900 record
 - **Dataset Card & Quality Audit:** [dataset_card.md](data/dataset_card.md)
 - **Step-by-Step Normalization & 43-Field Mapping:** [normalization.md](docs/design/normalization.md)
 - **Data Dictionary (Logical + Physical Oracle Types & Referential Actions):** [data_dictionary.md](docs/design/data_dictionary.md)
-- **Physical Crow's-Foot ERD:** [erd.png](docs/design/erd.png) ([StructuraSafe_ERD.drawio](docs/design/StructuraSafe_ERD.drawio))
+- **Physical Crow's-Foot ERD Source:** [StructuraSafe_ERD.drawio](docs/design/StructuraSafe_ERD.drawio)
+
+![StructuraSafe Crow's-Foot ERD](docs/design/erd.png)
 
 ---
 
@@ -196,16 +201,142 @@ Implemented weekday/holiday DML enforcement triggers, autonomous auditing, least
 
 ---
 
-## 14. Directory Structure
+## 14. Phase VII – Innovation Layer
+As proposed in Phase 0 ([project_proposal.md](docs/proposal/project_proposal.md)), StructuraSafe includes a live **Python + Streamlit** web portal connected directly to Oracle Database 21c via the official **`oracledb`** driver (thin mode). All business validation, milestone sequencing, fee computation, SQL injection blocking, and weekday/holiday DML enforcement stay inside Oracle PL/SQL—the UI cannot bypass database triggers.
+
+- **Tooling:** Python 3.12+, Streamlit, `oracledb`, Plotly, Pandas
+- **Innovation Folder & Run Guide:** [innovation/](innovation/) · [innovation/README.md](innovation/README.md) · [innovation/app.py](innovation/app.py)
+- **Key Live Modules:**
+  1. **Compliance Dashboard:** Real-time permit KPIs, neighborhood stop-work hotspots (`vw_neighborhood_safety_summary`), and active violations (`vw_active_stop_work_orders`).
+  2. **Inspector Field Portal:** Live calls to `fn_get_permit_compliance_score`, `fn_is_milestone_ready`, `fn_calc_permit_fee`, `sp_record_inspection_result`, and `sp_issue_occupancy_certificate`.
+  3. **Safe Permit Search:** Parameterized & regex-whitelisted search via `sp_search_permit_safe` (`ORA-20650` SQLi blocking).
+  4. **Security, RBAC & Audit Monitor:** Live `DML_AUDIT_LOG` feed, `SSAFE_VIEWER` least-privilege demonstration (`ORA-01031` / `ORA-00942`), and live weekday trigger simulation (`ORA-20601`).
+  5. **Window Analytics:** Live `DENSE_RANK()`, `NTILE(4)`, and rolling 3-month fee charts.
+- **Final Presentation:** [GroupD_20251SEN193_Lin_StructuraSafe_presentation.pptx](docs/presentation/GroupD_20251SEN193_Lin_StructuraSafe_presentation.pptx)
+
+---
+
+## 15. Data Pipeline, Challenges & Future Work
+
+![StructuraSafe End-to-End Data Pipeline](docs/pipeline/data_pipeline.png)
+
+*(Editable draw.io diagram source: [StructuraSafe_Data_Pipeline.drawio](docs/pipeline/StructuraSafe_Data_Pipeline.drawio))*
+
+### Challenges Faced & How They Were Solved
+1. **Raw Dataset Anomalies (Phases II & IV):** `Building_Permits.csv` contained `(lat, lon)` stored as a single composite text field, 17,405 repeated multi-parcel `Permit Number` rows, and 11 `completed_date < issued_date` inversions. Resolved via `REGEXP_SUBSTR` coordinate splitting, introducing `PERMIT_PROPERTY_LINKS` as an M:N bridge table, and logging 7 deterministic cleaning rules inside `ETL_CLEANING_LOG` (`06_clean.sql`).
+2. **Mutating Table Errors (`ORA-04091`, Phase VI):** Row-level triggers on `PERMIT_APPLICATIONS` cannot query row counts from the table currently under DML. Resolved by implementing a **Compound Trigger** (`trg_cmp_permit_app_guard`) that captures affected keys in `AFTER EACH ROW` and reads post-DML counts in `AFTER STATEMENT`.
+3. **Locale-Independent Date Enforcement & Weekday Testing (Phase VI):** `TO_CHAR(dt, 'DY')` varies with OS regional settings, and weekday/holiday enforcement must work reliably during weekend testing. Resolved by specifying `'NLS_DATE_LANGUAGE=ENGLISH'` and building a controlled session hook (`pkg_audit_security.set_test_date` / `clear_test_date`) that runs real DML statements against simulated dates while defaulting strictly to `SYSDATE` in production.
+4. **SQL Trace Diagnostics & Driver Integration (Phases VI–VII):** Pinpointed exact PDB trace output under `C:\APP\KIGALI\diag\rdbms\orcl\orcl\trace\` to benchmark a genuine **13.0×** `TKPROF` improvement (`0.78s -> 0.06s`), and switched Streamlit execution to `python -m streamlit` thin mode (`oracledb`) with zero hardcoded passwords.
+
+### Future Work
+1. **Row-Level Security with Oracle VPD / FGAC:** Automatically scope inspectors so each field engineer only views or inspects permits inside their assigned `supervisor_district`.
+2. **Fine-Grained Auditing (`DBMS_FGA`):** Add column-level audit policies on fee waivers and `fine_status` changes to complement `DML_AUDIT_LOG`.
+3. **Interactive GIS Risk Mapping:** Plot `BUILDING_PROPERTIES` latitude/longitude markers directly on a neighborhood risk heatmap inside the Streamlit portal.
+4. **Scheduled Compliance Alerts (`DBMS_SCHEDULER`):** Run a nightly background job that flags upcoming remediation deadlines and expired contractor licenses automatically.
+
+---
+
+## 16. How to Run (Step-by-Step From PDB Creation to Innovation Portal)
+
+> Replace `<your_sys_password>`, `<your_lin_admin_password>`, and `<your_viewer_password>` with your local Oracle credentials. Run all commands from the repository root (`lin_20251SEN193_structuraSafe`).
+
+### Step 1: Create PDB, Admin User, Tablespaces & Verify (Phase III)
+Connect to the CDB root as `SYSDBA` and run:
+```sql
+sqlplus sys/<your_sys_password>@localhost:1521/orcl as sysdba
+@database/setup/01_create_pdb.sql
+@database/setup/02_create_user.sql
+@database/setup/03_tablespaces.sql
+@database/setup/04_archive_log.sql
+@database/setup/05_verify.sql
+```
+
+### Step 2: Build 3NF Schema, Load & Validate Data (Phase IV)
+1. Create tables, constraints, indexes, views, and staging table as `lin_admin`:
+```sql
+sqlplus lin_admin/<your_lin_admin_password>@localhost:1521/grpd_20251sen193_lin_ssafe_db
+@database/ddl/01_create_tables.sql
+@database/ddl/02_constraints.sql
+@database/ddl/03_indexes.sql
+@database/ddl/04_views.sql
+@database/dml/05_staging_load.sql
+```
+2. Bulk-load the untouched CSV into staging via SQL\*Loader (from shell):
+```powershell
+sqlldr userid=lin_admin/<your_lin_admin_password>@localhost:1521/grpd_20251sen193_lin_ssafe_db control=database/dml/stg_building_permits.ctl log=database/dml/stg_building_permits.log
+```
+3. Clean, load 12 tables, and run Phase IV verification tests in SQL\*Plus:
+```sql
+@database/dml/06_clean.sql
+@database/dml/07_load_tables.sql
+@database/tests/08_constraint_tests.sql
+@database/tests/09_cascade_tests.sql
+@database/tests/10_validation.sql
+@queries/test_queries.sql
+```
+
+### Step 3: Deploy PL/SQL Logic & Run Phase V Tests
+```sql
+@plsql/functions/01_fn_calc_permit_fee.sql
+@plsql/functions/02_fn_validate_contractor.sql
+@plsql/functions/03_fn_is_milestone_ready.sql
+@plsql/functions/04_fn_get_permit_compliance_score.sql
+@plsql/procedures/05_sp_register_permit_application.sql
+@plsql/procedures/06_sp_record_inspection_result.sql
+@plsql/procedures/07_sp_issue_occupancy_certificate.sql
+@plsql/procedures/08_sp_batch_assess_late_fines.sql
+@plsql/packages/09_pkg_compliance_engine.sql
+@tests/01_plsql_unit_tests.sql
+@tests/02_transaction_rollback_tests.sql
+@tests/03_run_analytics.sql
+```
+
+### Step 4: Deploy Triggers, Auditing, Security & Run Phase VI Tests
+```sql
+@plsql/triggers/01_create_holidays_and_audit.sql
+@plsql/triggers/02_pkg_audit_security_and_fn.sql
+@plsql/triggers/03_trg_compound_permit_apps.sql
+@plsql/triggers/04_simple_triggers_protected_tables.sql
+@plsql/triggers/05_security_and_sqli_protection.sql
+@tests/04_phase6_trigger_security_tests.sql
+@queries/audit_log_queries.sql
+@tests/05_trace_transactions.sql
+```
+*(After `05_trace_transactions.sql`, run `tkprof <trace_file.trc> trace\tx1_unoptimized_tkprof.txt sys=no sort=prsela,exeela,fchela` and similarly for `tx2`.)*
+
+### Step 5: Launch the Live Streamlit Innovation Portal (Phase VII)
+```powershell
+pip install -r innovation\requirements.txt
+$env:SSAFE_DB_USER = "lin_admin"
+$env:SSAFE_DB_PASSWORD = "<your_lin_admin_password>"
+$env:SSAFE_DB_DSN = "localhost:1521/grpd_20251sen193_lin_ssafe_db"
+python -m streamlit run innovation\app.py
+```
+
+---
+
+## 17. References (APA Format)
+- City of Kigali One-Stop Center. (2023). *Building Permit Management Information System (BPMIS)*. Rwanda Housing Authority. https://bpmis.gov.rw
+- City of San Francisco Department of Building Inspection & Shastry, A. (2020). *Building Permit Applications and Structural Inspections Dataset*. Kaggle Datasets. https://www.kaggle.com/datasets/aparnashastry/building-permit-applications-data
+- Eastman, C., Lee, J., Sacks, R., & Liston, K. (2018). *BIM Handbook: A Guide to Building Information Modeling for Owners, Designers, Engineers, Contractors, and Facility Managers* (3rd ed.). John Wiley & Sons. https://doi.org/10.1002/9781119287568
+- National Institute of Statistics of Rwanda & Ministry of Infrastructure. (2022). *Rwanda Construction Sector & Urban Development Statistical Report 2022/2023*. Kigali: MININFRA / NISR. https://www.statistics.gov.rw
+- Oracle Corporation. (2024). *Oracle Database PL/SQL Language Reference, 21c Database Documentation*. Redwood City, CA: Oracle Corporation. https://docs.oracle.com/en/database/oracle/oracle-database/21/lnpls/
+- Oracle Corporation. (2025). *python-oracledb Documentation: Thin and Thick Modes for Oracle Database*. Oracle GitHub. https://python-oracledb.readthedocs.io/
+- Streamlit Inc. (2025). *Streamlit Documentation: Build Data Apps in Python*. Snowflake / Streamlit. https://docs.streamlit.io/
+- Zhang, J., & El-Gohary, N. M. (2016). Automated information extraction to support building code compliance checking. *Journal of Computing in Civil Engineering*, 30(2), 04015014. https://doi.org/10.1061/(ASCE)CP.1943-5487.0000494
+
+---
+
+## 18. Directory Structure
 ```text
 lin_20251SEN193_structuraSafe/
 ├── README.md
+├── .gitignore
 ├── data/
 │   ├── raw/
 │   │   └── Building_Permits.csv
 │   ├── dataset_card.md
-│   ├── README.md
-│   └── raw_building_permits.csv
+│   └── README.md
 ├── database/
 │   ├── setup/
 │   │   ├── 01_create_pdb.sql
@@ -266,30 +397,51 @@ lin_20251SEN193_structuraSafe/
 │   ├── 04_phase6_trigger_security_tests.sql
 │   ├── 05_trace_transactions.sql
 │   └── phase5_test_results.md
-├── screenshots/
-│   ├── 05_verify_output.txt
-│   ├── phase4_tests_output.txt
-│   ├── phase5_tests_output.txt
-│   └── phase6_tests_output.txt
 ├── docs/
 │   ├── research/
 │   │   └── research_log.md
 │   ├── proposal/
 │   │   └── project_proposal.md
-│   ├── presentation/
-│   │   └── presentation_outline.md
 │   ├── business_process/
 │   │   ├── business_process_diagram.pdf
 │   │   └── business_process_explanation.pdf
-│   ├── phase6_report.pdf
-│   └── design/
-│       ├── normalization.md
-│       ├── StructuraSafe_ERD.drawio
-│       ├── erd.png
-│       └── data_dictionary.md
-├── sql/
-│   ├── schema/
-│   └── plsql/
-└── innovation/
-    └── app.py
+│   ├── design/
+│   │   ├── normalization.md
+│   │   ├── StructuraSafe_ERD.drawio
+│   │   ├── erd.png
+│   │   └── data_dictionary.md
+│   ├── pipeline/
+│   │   ├── StructuraSafe_Data_Pipeline.drawio
+│   │   └── data_pipeline.png
+│   ├── presentation/
+│   │   ├── presentation_outline.md
+│   │   └── GroupD_20251SEN193_Lin_StructuraSafe_presentation.pptx
+│   └── phase6_report.pdf
+├── innovation/
+│   ├── README.md
+│   ├── app.py
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── screenshots/
+│       ├── innovation_01_dashboard.png
+│       ├── innovation_02_inspector_portal.png
+│       └── innovation_03_sqli_and_audit.png
+└── screenshots/
+    ├── EM Express.png
+    ├── EM_Express_Tablespaces.png
+    ├── 05_verify_output.txt
+    ├── phase4_tests_output.txt
+    ├── phase5_tests_output.txt
+    ├── phase6_tests_output.txt
+    ├── phase4_01_constraint_tests.png
+    ├── phase4_02_cascade_tests.png
+    ├── phase4_03_validation.png
+    ├── phase5_01_compile_and_units.png
+    ├── phase5_02_rollback_proof.png
+    ├── phase5_03_analytics_rank.png
+    ├── phase5_04_analytics_trends.png
+    ├── phase6_01_triggers_rules.png
+    ├── phase6_02_sqli_and_privs.png
+    ├── phase6_03_audit_log.png
+    └── phase6_04_tkprof_compare.png
 ```
